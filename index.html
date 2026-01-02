@@ -581,10 +581,10 @@
                 const footerCenterY = gridEnd + (h - gridEnd)/2;
                 ctx.fillStyle = '#F5F5F0'; ctx.globalAlpha = 0.2;
                 const bcW = 600, bcS = (w - bcW)/2;
-                for(let i=bcS; i<bcS+bcW; i+=Math.random()*15+8) ctx.fillRect(i, footerCenterY - 40, Math.random()*8+4, 80);
+                for(let i=bcS; i<bcS+bcW; i+=Math.random()*15+8) ctx.fillRect(i, footerCenterY - 80, Math.random()*8+4, 80);
                 ctx.globalAlpha = 1.0; ctx.textAlign = 'center'; ctx.fillStyle = '#999591'; ctx.font = `bold 32px monospace`;
                 const now = new Date(), ts = `GEN: ${now.getFullYear()}.${(now.getMonth()+1).toString().padStart(2,'0')}.${now.getDate().toString().padStart(2,'0')} // ${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`;
-                ctx.fillText(ts, w/2, footerCenterY + 85);
+                ctx.fillText(ts, w/2, footerCenterY + 65);
 
                 const img = document.createElement('img');
                 img.src = canvas.toDataURL('image/png');
@@ -605,4 +605,5 @@
         app.init();
     </script>
 </body>
+
 </html>
