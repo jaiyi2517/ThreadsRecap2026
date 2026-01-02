@@ -453,7 +453,7 @@
                 document.getElementById('mentions-list').innerHTML = s.mentions.map((m, i) => renderSocialItem(m, i, '次')).join('');
                 document.getElementById('likes-list').innerHTML = s.liked.slice(0,3).map((l, i) => renderSocialItem(l, i, '讚')).join('');
                 const chart = document.getElementById('time-chart');
-                document.getElementById('disp-peak-label').innerText = `檢視高光時刻 ${s.peakHour}:00`;
+                document.getElementById('disp-peak-label').innerText = `你的活躍時刻 ${s.peakHour}:00`;
                 const maxH = Math.max(...s.hourly) || 1;
                 const points = s.hourly.map((v, i) => [ (i/23)*100, 100 - (v/maxH)*80 ]);
                 const d = `M0,100 ` + points.map(p => `L${p[0]},${p[1]}`).join(' ') + ` L100,100 Z`;
@@ -539,8 +539,8 @@
                 const midY = row2 + 60;
                 ctx.textAlign = 'left';
                 ctx.fillStyle = '#999591'; ctx.font = fBold(20); ctx.fillText("字數總計", pad+40, midY); ctx.fillText("純文字率", pad+240, midY);
-                ctx.fillStyle = '#F5F5F0'; ctx.font = fHeavy(40); ctx.fillText((s.wordCount/1000).toFixed(1)+"k", pad+40, midY + 55);
-                ctx.fillStyle = '#FF6B6B'; ctx.font = fHeavy(40); ctx.fillText(Math.round(s.textRatio*100)+"%", pad+240, midY + 55);
+                ctx.fillStyle = '#F5F5F0'; ctx.font = fHeavy(40); ctx.fillText((s.wordCount/1000).toFixed(1)+"k", pad+40, midY + 65);
+                ctx.fillStyle = '#FF6B6B'; ctx.font = fHeavy(40); ctx.fillText(Math.round(s.textRatio*100)+"%", pad+240, midY + 65);
                 ctx.fillStyle = '#999591'; ctx.font = fBold(20); ctx.fillText("作息類型", pad+40, midY + 160); ctx.fillText("活躍時段", pad+240, midY + 160);
                 ctx.fillStyle = '#FFBF00'; ctx.font = fBold(36); ctx.fillText(s.persona, pad+40, midY + 220);
                 ctx.fillStyle = '#F5F5F0'; ctx.font = fHeavy(36); ctx.fillText(s.peakHour+":00", pad+240, midY + 220);
@@ -607,4 +607,5 @@
 </body>
 
 </html>
+
 
