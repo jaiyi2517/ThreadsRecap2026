@@ -241,14 +241,14 @@
             <div class="grid md:grid-cols-2 gap-12">
                 <!-- Mentions -->
                 <div>
-                    <h3 class="font-serif text-2xl text-cream mb-6 border-b border-white/10 pb-4">最常提及的夥伴</h3>
+                    <h3 class="font-serif text-2xl font-bold text-[#FFBF00] mb-6 border-b border-white/10 pb-4">最常提及的夥伴</h3>
                     <div id="mentions-list" class="space-y-4">
                         <!-- Injected -->
                     </div>
                 </div>
                 <!-- Likes -->
                 <div>
-                    <h3 class="font-serif text-2xl text-cream mb-6 border-b border-white/10 pb-4">年度最愛關注</h3>
+                    <h3 class="font-serif text-2xl font-bold text-[#FFBF00] mb-6 border-b border-white/10 pb-4">年度最愛關注</h3>
                     <div id="likes-list" class="space-y-4">
                         <!-- Injected -->
                     </div>
@@ -799,17 +799,17 @@
                 // 6. Details Block (Left: Stats, Right: Keywords)
                 const midY = row2 + 60;
                 ctx.textAlign = 'left';
-                ctx.fillStyle = '#999591'; ctx.font = fBold(20); ctx.fillText("字數總計", pad+40, midY); ctx.fillText("純文字率", pad+240, midY);
+                ctx.fillStyle = '#999591'; ctx.font = fBold(22); ctx.fillText("字數總計", pad+40, midY); ctx.fillText("純文字率", pad+240, midY);
                 ctx.fillStyle = '#F5F5F0'; ctx.font = fHeavy(40); ctx.fillText((s.wordCount/1000).toFixed(1)+"k", pad+40, midY + 55);
                 ctx.fillStyle = '#FF6B6B'; ctx.font = fHeavy(40); ctx.fillText(Math.round(s.textRatio*100)+"%", pad+240, midY + 55);
-                ctx.fillStyle = '#999591'; ctx.font = fBold(20); ctx.fillText("作息類型", pad+40, midY + 160); ctx.fillText("活躍時段", pad+240, midY + 160);
+                ctx.fillStyle = '#999591'; ctx.font = fBold(22); ctx.fillText("作息類型", pad+40, midY + 160); ctx.fillText("活躍時段", pad+240, midY + 160);
                 ctx.fillStyle = '#FFBF00'; ctx.font = fBold(36); ctx.fillText(s.persona, pad+40, midY + 220);
                 ctx.fillStyle = '#F5F5F0'; ctx.font = fHeavy(36); ctx.fillText(s.peakHour+":00", pad+240, midY + 220);
 
                 // Keywords (Right half of details)
                 const kwX = splitX + 40;
                 let kwY = row2 + 60; // Start keyword title higher
-                ctx.fillStyle = '#999591'; ctx.font = fBold(20); ctx.fillText("年度關鍵字", kwX, kwY);
+                ctx.fillStyle = '#999591'; ctx.font = fBold(22); ctx.fillText("年度關鍵字", kwX, kwY);
                 kwY += 80; // Increased spacing after title
                 const maxVal = s.keywords[0]?.value || 1, maxBarW = (w - pad - kwX - 60);
                 s.keywords.slice(0, 5).forEach(k => {
@@ -823,15 +823,15 @@
 
                 // 7. Social Block (Full width, Stacked)
                 // Top Mention (Upper Half)
-                const socY1 = row3 + 60;
+                const socY1 = row3 + 65;
                 ctx.textAlign = 'center';
                 ctx.fillStyle = '#F5F5F0'; ctx.font = fExtraBold(32); ctx.fillText("最常提及的夥伴", w/2, socY1);
                 
-                ctx.fillStyle = '#FF6B6B'; ctx.font = fHeavy(56); ctx.fillText(s.mentions[0] ? `@${s.mentions[0].name}` : "@None", w/2, socY1 + 80);
+                ctx.fillStyle = '#FF6B6B'; ctx.font = fHeavy(50); ctx.fillText(s.mentions[0] ? `@${s.mentions[0].name}` : "@None", w/2, socY1 + 80);
                 ctx.fillStyle = '#999591'; ctx.font = fBold(24); ctx.fillText(`(共 ${s.mentions[0]?s.mentions[0].count:0} 次)`, w/2, socY1 + 130);
 
                 // Top Liked (Lower Half)
-                const socY2 = socialDivideY + 90; 
+                const socY2 = socialDivideY + 85; 
                 ctx.fillStyle = '#F5F5F0'; ctx.font = fExtraBold(32); ctx.fillText("年度最愛關注", w/2, socY2);
                 
                 let likeY = socY2 + 70;
@@ -885,3 +885,4 @@
     </script>
 </body>
 </html>
+
