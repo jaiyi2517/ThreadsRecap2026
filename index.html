@@ -130,7 +130,7 @@
     <!-- STAGE: UPLOAD -->
     <div id="stage-upload" class="min-h-screen flex flex-col items-center justify-center relative z-20">
         <div class="text-center space-y-8 max-w-lg px-4">
-            <div class="inline-block border border-white/20 px-4 py-1 text-xs tracking-[0.2em] text-gray-400 font-sans uppercase rounded-full">
+            <div class="inline-block border border-white/20 px-4 py-1 text-xs tracking-[0.4em] text-gray-400 font-sans uppercase rounded-full">
                 Project: The Digital Resonance
             </div>
             
@@ -180,44 +180,44 @@
         
         <!-- Section 1: Activity -->
         <section class="animate-fade-up">
-            <h2 class="text-xs font-sans tracking-[0.2em] text-gray-500 mb-8 flex items-center gap-2 sonic-reveal"><i data-lucide="footprints" class="w-4 h-4"></i> 年度足跡</h2>
+            <h2 class="text-xs font-sans tracking-[0.4em] text-gray-500 mb-8 flex items-center gap-2 sonic-reveal"><i data-lucide="footprints" class="w-4 h-4"></i> 年度足跡</h2>
             
             <div class="flex flex-col md:flex-row items-center justify-between gap-12">
                 <div class="text-center md:text-left flex-1 relative">
                     <!-- Added pulsating-node to Hero Number -->
                     <div class="text-[140px] font-serif font-black leading-none text-cream tracking-tighter pulsating-node" id="disp-posts">0</div>
-                    <div class="text-sm font-sans text-gray-400 mt-2 tracking-widest uppercase pl-2">年度發文總數</div>
+                    <div class="text-base font-sans text-gray-400 mt-2 tracking-widest uppercase pl-2">年度發文總數</div>
                 </div>
 
                 <div class="flex flex-col gap-4 w-full md:w-72">
                     <div class="glass-panel p-5 rounded-lg flex justify-between items-center border-l-2 border-rose-400">
                         <div class="flex flex-col">
-                            <span class="text-gray-500 text-[10px] tracking-widest mb-1">TOTAL LIKES</span>
-                            <span class="text-cream font-bold text-sm">按讚總數</span>
+                            <span class="text-gray-500 text-[12px] tracking-widest mb-1">TOTAL LIKES</span>
+                            <span class="text-cream font-bold text-base">按讚總數</span>
                         </div>
-                        <span class="font-mono text-2xl text-rose-400" id="disp-likes">0</span>
+                        <span class="font-mono text-2xl font-bold text-rose-400" id="disp-likes">0</span>
                     </div>
                     
                     <div class="glass-panel p-5 rounded-lg flex justify-between items-center border-l-2 border-amber-400">
                         <div class="flex flex-col">
-                            <span class="text-gray-500 text-[10px] tracking-widest mb-1">TOTAL WORDS</span>
+                            <span class="text-gray-500 text-[12px] tracking-widest mb-1">TOTAL WORDS</span>
                             <span class="text-cream font-bold text-sm">字數總計</span>
                         </div>
-                        <span class="font-mono text-2xl text-amber-400" id="disp-words">0</span>
+                        <span class="font-mono text-2xl font-bold text-amber-400" id="disp-words">0</span>
                     </div>
 
                     <div class="glass-panel p-5 rounded-lg border-l-2 border-emerald-400">
                         <div class="flex justify-between items-center mb-2">
                              <div class="flex flex-col">
-                                <span class="text-gray-500 text-[10px] tracking-widest mb-1">CONTENT RATIO</span>
+                                <span class="text-gray-500 text-[12px] tracking-widest mb-1">CONTENT RATIO</span>
                                 <span class="text-cream font-bold text-sm">圖文比例</span>
                             </div>
-                            <span class="font-mono text-xl text-emerald-400" id="disp-text-ratio">0%</span>
+                            <span class="font-mono text-xl font-bold text-emerald-400" id="disp-text-ratio">0%</span>
                         </div>
                         <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden flex">
-                             <div id="bar-text-ratio" class="h-full bg-emerald-400" style="width: 0%"></div>
+                             <div id="bar-text-ratio" class="h-full bg-emerald-400 font-bold" style="width: 0%"></div>
                         </div>
-                        <div class="flex justify-between text-[10px] text-gray-500 mt-1">
+                        <div class="flex justify-between text-[12px] text-gray-500  mt-1">
                             <span>純文字</span>
                             <span>影像</span>
                         </div>
@@ -228,7 +228,7 @@
 
         <!-- Section 2: Content DNA -->
         <section class="animate-fade-up delay-100">
-            <h2 class="text-xs font-sans tracking-[0.2em] text-gray-500 mb-8 flex items-center gap-2 sonic-reveal"><i data-lucide="dna" class="w-4 h-4"></i> 回憶的關鍵詞</h2>
+            <h2 class="text-xs font-sans tracking-[0.4em] text-gray-500 mb-8 flex items-center gap-2 sonic-reveal"><i data-lucide="dna" class="w-4 h-4"></i> 回憶的關鍵詞</h2>
             <div id="keywords-chart" class="space-y-4">
                 <!-- Injected via JS -->
             </div>
@@ -236,7 +236,7 @@
 
         <!-- Section 3: Social Gravity -->
         <section class="animate-fade-up delay-200">
-            <h2 class="text-xs font-sans tracking-[0.2em] text-gray-500 mb-8 flex items-center gap-2 sonic-reveal"><i data-lucide="users" class="w-4 h-4"></i> 引力與共鳴</h2>
+            <h2 class="text-xs font-sans tracking-[0.4em] text-gray-500 mb-8 flex items-center gap-2 sonic-reveal"><i data-lucide="users" class="w-4 h-4"></i> 引力與共鳴</h2>
             
             <div class="grid md:grid-cols-2 gap-12">
                 <!-- Mentions -->
@@ -258,7 +258,7 @@
 
         <!-- Section 4: Time -->
         <section class="animate-fade-up delay-300">
-            <h2 class="text-xs font-sans tracking-[0.2em] text-gray-500 mb-6 flex items-center gap-2 sonic-reveal"><i data-lucide="clock" class="w-4 h-4"></i> 時間的形狀</h2>
+            <h2 class="text-xs font-sans tracking-[0.4em] text-gray-500 mb-6 flex items-center gap-2 sonic-reveal"><i data-lucide="clock" class="w-4 h-4"></i> 時間的形狀</h2>
             <div class="relative h-64 w-full border-b border-white/10 mb-6">
                 <!-- SVG Chart -->
                 <svg id="time-chart" class="w-full h-full overflow-visible" preserveAspectRatio="none"></svg>
@@ -276,7 +276,7 @@
 
         <!-- Section 6: Summary -->
         <section class="text-center py-24 animate-fade-up">
-            <h2 class="text-xs font-sans tracking-[0.2em] text-gray-500 mb-8 sonic-reveal">你的 2025 關鍵詞</h2>
+            <h2 class="text-xs font-sans tracking-[0.4em] text-gray-500 mb-8 sonic-reveal">你的 2025 關鍵詞</h2>
             <div class="text-4xl md:text-6xl font-serif font-bold text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-rose-500 leading-tight px-4" id="disp-one-liner">
                 讀取中...
             </div>
@@ -284,7 +284,7 @@
 
         <!-- PART 2: THE IDENTITY CARD (Section 7) -->
         <section id="section-card" class="bg-[#101010] py-16 flex flex-col items-center border-t border-white/10">
-            <h2 class="text-xs font-sans tracking-[0.2em] text-gray-500 mb-12 flex items-center gap-2 sonic-reveal">
+            <h2 class="text-xs font-sans tracking-[0.4em] text-gray-500 mb-12 flex items-center gap-2 sonic-reveal">
                 <i data-lucide="scan-face" class="w-4 h-4"></i> 你的歲月識別證
             </h2>
 
@@ -823,7 +823,7 @@
 
                 // 7. Social Block (Full width, Stacked)
                 // Top Mention (Upper Half)
-                const socY1 = row3 + 65;
+                const socY1 = row3 + 60;
                 ctx.textAlign = 'center';
                 ctx.fillStyle = '#F5F5F0'; ctx.font = fExtraBold(32); ctx.fillText("最常提及的夥伴", w/2, socY1);
                 
@@ -885,4 +885,5 @@
     </script>
 </body>
 </html>
+
 
