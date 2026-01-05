@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Threads 數位回響：The Digital Resonance</title>
+    <title>Threads 數位迴響：The Digital Resonance</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;600;700;900&family=Noto+Serif+TC:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Noto+Sans+TC:wght@400;600;700;900&family=Noto+Serif+TC:wght@400;600;700;900&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
 
@@ -26,6 +26,9 @@
             color: var(--text-cream);
             font-family: 'Noto Sans TC', sans-serif;
             overflow-x: hidden;
+            selection-background-color: var(--acid-green);
+            selection-color: black;
+            position: relative;
         }
 
         .font-serif { font-family: 'Noto Serif TC', serif; }
@@ -41,19 +44,60 @@
             background: linear-gradient(135deg, var(--accent-start), var(--accent-end));
         }
 
-        /* Noise Texture for Web UI */
+        /* 1. Ambient Waveform Canvas (Restored) */
+        #ambient-wave-canvas {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 40vh;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.6;
+        }
+
+        /* Noise Texture */
         .noise-bg {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0;
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1;
             opacity: 0.03;
             background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
         }
 
+        /* 2. Sonic Typo Reveal Animation (Restored) */
+        .sonic-reveal {
+            opacity: 0;
+        }
+        .sonic-reveal.active {
+            animation: sonicRevealAnim 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        @keyframes sonicRevealAnim {
+            0% { opacity: 0; letter-spacing: -0.5em; filter: blur(12px); transform: translateY(10px); }
+            60% { opacity: 1; letter-spacing: 0.1em; filter: blur(2px); }
+            100% { opacity: 1; letter-spacing: normal; filter: blur(0); transform: translateY(0); }
+        }
+
+        /* 3. Pulsating Data Nodes (Restored) */
+        .pulsating-node { position: relative; display: inline-flex; align-items: center; }
+        .pulsating-node::after {
+            content: ''; position: absolute; right: -12px; top: 0; width: 8px; height: 8px;
+            background-color: var(--accent-start); border-radius: 50%;
+            box-shadow: 0 0 10px var(--accent-start);
+            animation: pulse-node 3s infinite ease-in-out;
+        }
+        @keyframes pulse-node {
+            0% { transform: scale(1); opacity: 0.8; box-shadow: 0 0 0 0 rgba(255, 191, 0, 0.4); }
+            50% { transform: scale(1.6); opacity: 0.4; box-shadow: 0 0 10px 4px rgba(255, 191, 0, 0.1); }
+            100% { transform: scale(1); opacity: 0.8; box-shadow: 0 0 0 0 rgba(255, 191, 0, 0.4); }
+        }
+
+        /* Animations */
         @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
         .animate-fade-up { animation: fadeUp 0.8s ease-out forwards; }
         .delay-100 { animation-delay: 0.1s; }
         .delay-200 { animation-delay: 0.2s; }
         .delay-300 { animation-delay: 0.3s; }
 
+        /* Loader */
         .loader-bar {
             height: 2px; width: 100%;
             background: linear-gradient(90deg, transparent, var(--accent-start), var(--accent-end), transparent);
@@ -64,30 +108,35 @@
         
         .hidden { display: none !important; }
 
+        /* Glass Panel */
         .glass-panel {
             background: rgba(255, 255, 255, 0.03);
             backdrop-filter: blur(10px);
             border: 1px solid rgba(255, 255, 255, 0.05);
         }
 
+        /* Section Spacing */
         section { padding: 6rem 1.5rem; border-bottom: 1px solid var(--grid-line); position: relative; z-index: 10; }
         section:last-of-type { border-bottom: none; }
     </style>
 </head>
 <body>
 
+    <!-- Restored Ambient Canvas -->
+    <canvas id="ambient-wave-canvas"></canvas>
+    
     <div class="noise-bg"></div>
 
     <!-- STAGE: UPLOAD -->
     <div id="stage-upload" class="min-h-screen flex flex-col items-center justify-center relative z-20">
         <div class="text-center space-y-8 max-w-lg px-4">
             <div class="inline-block border border-white/20 px-4 py-1 text-xs tracking-[0.2em] text-gray-400 font-sans uppercase rounded-full">
-                The Digital Resonance
+                Project: The Digital Resonance
             </div>
             
-            <h1 class="text-5xl md:text-7xl font-black font-serif tracking-tight text-cream leading-tight">
+            <h1 class="text-5xl md:text-7xl font-black font-serif tracking-tight text-cream leading-tight sonic-reveal">
                 Threads<br/>
-                <span class="text-gradient">數位回響</span>
+                <span class="text-gradient">數位迴響</span>
             </h1>
             
             <p class="text-gray-400 text-sm font-sans leading-relaxed tracking-wide">
@@ -96,7 +145,6 @@
             </p>
 
             <div class="flex flex-col items-center gap-6 mt-12 w-full">
-                <!-- 指引文字 -->
                 <p class="text-xs text-gray-500 font-sans tracking-widest animate-pulse">請選擇檔名為 threads 的資料夾</p>
 
                 <label class="group relative cursor-pointer w-full max-w-xs transition-transform hover:scale-105 duration-300">
@@ -109,7 +157,6 @@
                 
                 <div class="flex gap-8 text-xs text-gray-500 font-sans tracking-widest">
                     <button onclick="app.startDemo()" class="hover:text-amber-400 transition-colors border-b border-transparent hover:border-amber-400 pb-0.5">範例模式</button>
-                    <!-- 教學按鈕 -->
                     <a href="https://jcshawn.medium.com/2025-threads-%E5%B9%B4%E5%BA%A6%E5%9B%9E%E9%A1%A7%E5%85%A8%E6%94%BB%E7%95%A5-%E6%89%8B%E6%8A%8A%E6%89%8B%E6%95%99%E4%BD%A0%E5%8C%AF%E5%87%BA-meta-%E8%B3%87%E6%96%99-%E5%8F%96%E5%BE%97%E4%BD%A0%E7%9A%84-threads-%E5%9B%9E%E9%A1%A7%E7%B4%80%E9%8C%84-ec8b2549ce2d" target="_blank" class="hover:text-amber-400 transition-colors border-b border-transparent hover:border-amber-400 pb-0.5 flex items-center gap-1">
                         <i data-lucide="help-circle" class="w-3 h-3"></i> 檔案匯出教學
                     </a>
@@ -133,11 +180,12 @@
         
         <!-- Section 1: Activity -->
         <section class="animate-fade-up">
-            <h2 class="text-xs font-sans tracking-[0.2em] text-gray-500 mb-8 flex items-center gap-2"><i data-lucide="footprints" class="w-4 h-4"></i> 年度足跡</h2>
+            <h2 class="text-xs font-sans tracking-[0.2em] text-gray-500 mb-8 flex items-center gap-2 sonic-reveal"><i data-lucide="footprints" class="w-4 h-4"></i> 年度足跡</h2>
             
             <div class="flex flex-col md:flex-row items-center justify-between gap-12">
-                <div class="text-center md:text-left flex-1">
-                    <div class="text-[140px] font-serif font-black leading-none text-cream tracking-tighter" id="disp-posts">0</div>
+                <div class="text-center md:text-left flex-1 relative">
+                    <!-- Added pulsating-node to Hero Number -->
+                    <div class="text-[140px] font-serif font-black leading-none text-cream tracking-tighter pulsating-node" id="disp-posts">0</div>
                     <div class="text-sm font-sans text-gray-400 mt-2 tracking-widest uppercase pl-2">年度發文總數</div>
                 </div>
 
@@ -180,34 +228,46 @@
 
         <!-- Section 2: Content DNA -->
         <section class="animate-fade-up delay-100">
-            <h2 class="text-xs font-sans tracking-[0.2em] text-gray-500 mb-8 flex items-center gap-2"><i data-lucide="dna" class="w-4 h-4"></i> 回憶的關鍵詞</h2>
-            <div id="keywords-chart" class="space-y-4"></div>
+            <h2 class="text-xs font-sans tracking-[0.2em] text-gray-500 mb-8 flex items-center gap-2 sonic-reveal"><i data-lucide="dna" class="w-4 h-4"></i> 回憶的關鍵詞</h2>
+            <div id="keywords-chart" class="space-y-4">
+                <!-- Injected via JS -->
+            </div>
         </section>
 
         <!-- Section 3: Social Gravity -->
         <section class="animate-fade-up delay-200">
-            <h2 class="text-xs font-sans tracking-[0.2em] text-gray-500 mb-8 flex items-center gap-2"><i data-lucide="users" class="w-4 h-4"></i> 引力與共鳴</h2>
+            <h2 class="text-xs font-sans tracking-[0.2em] text-gray-500 mb-8 flex items-center gap-2 sonic-reveal"><i data-lucide="users" class="w-4 h-4"></i> 引力與共鳴</h2>
+            
             <div class="grid md:grid-cols-2 gap-12">
+                <!-- Mentions -->
                 <div>
                     <h3 class="font-serif text-2xl text-cream mb-6 border-b border-white/10 pb-4">最常提及的夥伴</h3>
-                    <div id="mentions-list" class="space-y-4"></div>
+                    <div id="mentions-list" class="space-y-4">
+                        <!-- Injected -->
+                    </div>
                 </div>
+                <!-- Likes -->
                 <div>
                     <h3 class="font-serif text-2xl text-cream mb-6 border-b border-white/10 pb-4">年度最愛關注</h3>
-                    <div id="likes-list" class="space-y-4"></div>
+                    <div id="likes-list" class="space-y-4">
+                        <!-- Injected -->
+                    </div>
                 </div>
             </div>
         </section>
 
         <!-- Section 4: Time -->
         <section class="animate-fade-up delay-300">
-            <h2 class="text-xs font-sans tracking-[0.2em] text-gray-500 mb-6 flex items-center gap-2"><i data-lucide="clock" class="w-4 h-4"></i> 時間的形狀</h2>
+            <h2 class="text-xs font-sans tracking-[0.2em] text-gray-500 mb-6 flex items-center gap-2 sonic-reveal"><i data-lucide="clock" class="w-4 h-4"></i> 時間的形狀</h2>
             <div class="relative h-64 w-full border-b border-white/10 mb-6">
+                <!-- SVG Chart -->
                 <svg id="time-chart" class="w-full h-full overflow-visible" preserveAspectRatio="none"></svg>
-                <div class="absolute top-4 right-0 text-sm font-bold text-amber-400 font-sans tracking-wider" id="disp-peak-label">你的高光時刻</div>
+                <div class="absolute top-4 right-0 text-sm font-bold text-amber-400 font-sans tracking-wider" id="disp-peak-label">你的活躍時刻</div>
             </div>
             <div class="flex justify-between items-end">
-                <div class="px-4 py-1.5 rounded-full border border-amber-400/30 bg-amber-400/10 text-amber-400 text-sm font-bold tracking-wide" id="disp-chronotype">分析中...</div>
+                <div class="px-4 py-1.5 rounded-full border border-amber-400/30 bg-amber-400/10 text-amber-400 text-sm font-bold tracking-wide" id="disp-chronotype">
+                    分析中...
+                </div>
                 <div class="text-right text-sm text-gray-400">
                     今年，你最長潛水了 <span class="text-white font-bold text-lg" id="disp-lurk">0</span> 天
                 </div>
@@ -216,27 +276,36 @@
 
         <!-- Section 6: Summary -->
         <section class="text-center py-24 animate-fade-up">
-            <h2 class="text-xs font-sans tracking-[0.2em] text-gray-500 mb-8">你的 2025 關鍵詞</h2>
-            <div class="text-4xl md:text-6xl font-serif font-bold text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-rose-500 leading-tight px-4" id="disp-one-liner">讀取中...</div>
+            <h2 class="text-xs font-sans tracking-[0.2em] text-gray-500 mb-8 sonic-reveal">你的 2025 關鍵詞</h2>
+            <div class="text-4xl md:text-6xl font-serif font-bold text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-rose-500 leading-tight px-4" id="disp-one-liner">
+                讀取中...
+            </div>
         </section>
 
         <!-- PART 2: THE IDENTITY CARD (Section 7) -->
         <section id="section-card" class="bg-[#101010] py-16 flex flex-col items-center border-t border-white/10">
-            <h2 class="text-xs font-sans tracking-[0.2em] text-gray-500 mb-12 flex items-center gap-2">
+            <h2 class="text-xs font-sans tracking-[0.2em] text-gray-500 mb-12 flex items-center gap-2 sonic-reveal">
                 <i data-lucide="scan-face" class="w-4 h-4"></i> 你的歲月識別證
             </h2>
-            <div id="card-preview-wrapper" class="relative shadow-2xl shadow-black rounded-[24px] overflow-hidden"></div>
+
+            <div id="card-preview-wrapper" class="relative shadow-2xl shadow-black rounded-[24px] overflow-hidden">
+                <!-- Image injected here -->
+            </div>
+
             <div class="mt-10">
-                <button onclick="app.downloadCard()" class="px-8 py-3 bg-cream hover:bg-white text-blue font-sans font-bold tracking-widest transition-transform hover:scale-105 flex items-center gap-2">
-                    <i data-lucide="download" class="w-4 h-4"></i> 長按下載圖片
+                <button onclick="app.downloadCard()" class="px-8 py-3 bg-cream hover:bg-white text-black font-sans font-bold tracking-widest transition-transform hover:scale-105 flex items-center gap-2">
+                    <i data-lucide="download" class="w-4 h-4"></i> 下載圖片
                 </button>
             </div>
         </section>
 
+        <!-- Hidden Canvas -->
         <canvas id="export-canvas" class="hidden"></canvas>
     </div>
 
+    <!-- SCRIPTS -->
     <script>
+        // CONFIG
         const STOP_WORDS = new Set(['reply','link','com','www','https','http','thread','image','video','null','nan','jpg','png','mp4','的','了','是','我','你','他','她','它','在','也','都','就','去','嗎','吧','有','和','跟','與','對','著','這','那','些','個','們','因為','所以','還是','然後','其實','雖然','但是','不過','結果','可能','覺得','就是','真的','比較','今天','現在','什麼','怎麼','這個','那個','只是','感覺','時候','這樣','看到','知道','出來','可以','沒有','不但','而且','或者','原本','以及','哈哈','禮拜','一個','一定','已經','如果','非常','之後','之前','大家','有人','自己','不要','不會','不能','不是','我們','你們','他們','看','想','做','說','聽','寫','買','賣']);
 
         const app = {
@@ -246,8 +315,75 @@
             init: () => {
                 document.getElementById('fileInput').addEventListener('change', app.handleUpload);
                 lucide.createIcons();
+                app.initWaveform(); // Init ambient wave
+                app.initObservers(); // Init scroll reveals
             },
 
+            // --- 1. Ambient Waveform ---
+            initWaveform: () => {
+                const canvas = document.getElementById('ambient-wave-canvas');
+                const ctx = canvas.getContext('2d');
+                let width, height;
+                let scrollY = 0;
+                let scrollSpeed = 0;
+                let phase = 0;
+
+                const resize = () => {
+                    width = window.innerWidth;
+                    height = window.innerHeight * 0.4; // Bottom 40%
+                    canvas.width = width;
+                    canvas.height = height;
+                };
+                window.addEventListener('resize', resize);
+                resize();
+
+                // Scroll Kinetic Logic
+                let lastScrollY = window.scrollY;
+                window.addEventListener('scroll', () => {
+                    const currentY = window.scrollY;
+                    const delta = Math.abs(currentY - lastScrollY);
+                    scrollSpeed = Math.min(delta * 0.05, 10);
+                    lastScrollY = currentY;
+                });
+
+                const drawWave = (amplitude, frequency, color, offset) => {
+                    ctx.beginPath();
+                    ctx.moveTo(0, height / 2);
+                    for (let x = 0; x < width; x++) {
+                        const y = Math.sin(x * frequency + phase + offset) * (amplitude + scrollSpeed * 2) + height / 2;
+                        ctx.lineTo(x, y);
+                    }
+                    ctx.strokeStyle = color;
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                };
+
+                const animate = () => {
+                    ctx.clearRect(0, 0, width, height);
+                    drawWave(20, 0.01, 'rgba(255, 191, 0, 0.05)', 0);
+                    drawWave(15, 0.015, 'rgba(255, 107, 107, 0.05)', 2);
+                    phase += 0.01;
+                    scrollSpeed *= 0.95;
+                    if(scrollSpeed < 0.1) scrollSpeed = 0;
+                    requestAnimationFrame(animate);
+                };
+                animate();
+            },
+
+            // --- 2. Sonic Typo Reveal ---
+            initObservers: () => {
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('active');
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.1 });
+                document.querySelectorAll('.sonic-reveal').forEach(el => observer.observe(el));
+            },
+
+            // --- UI Handlers ---
             showLoading: (msg) => {
                 document.getElementById('stage-upload').classList.add('hidden');
                 document.getElementById('stage-processing').classList.remove('hidden');
@@ -259,12 +395,17 @@
                 document.getElementById('stage-processing').classList.add('hidden');
                 document.getElementById('stage-result').classList.remove('hidden');
                 app.renderNarrative(stats);
-                setTimeout(app.generateCard, 1000); 
+                
+                // Re-init for generated content
+                setTimeout(() => {
+                    app.initObservers();
+                    app.generateCard();
+                }, 1000); 
             },
 
             handleUpload: async (event) => {
                 const files = event.target.files;
-                if (!files || files.length === 0) return;
+                if (!files.length) return;
                 app.showLoading("顯影中...");
                 setTimeout(async () => {
                     const stats = await app.processFiles(files);
@@ -281,52 +422,48 @@
                 }, 1000);
             },
 
-            generateMockData: () => ({
-                posts: 342,
-                replies: 120,
-                likes: 1250,
-                wordCount: 45200,
-                lurkDays: 12,
-                mentions: [{name: "crush", count: 12}, {name: "bestie", count: 8}, {name: "boss", count: 2}],
-                liked: [{name: "elonmusk", count: 120}, {name: "zuck", count: 90}, {name: "nasa", count: 60}, {name: "natgeo", count: 40}, {name: "meme", count: 20}],
-                hourly: Array.from({length: 24}, (_, i) => i > 22 || i < 4 ? 80 : 10),
-                persona: "深夜網癮型",
-                peakHour: 2,
-                keywords: [{text: "生活", value: 50}, {text: "快樂", value: 40}, {text: "咖啡", value: 30}, {text: "工作", value: 25}, {text: "貓咪", value: 20}],
-                textRatio: 0.85,
-                summary: "# 深夜哲學家"
-            }),
-
+            // --- Logic Core (Deep Scan) ---
             processFiles: async (fileList) => {
                 let postsData = [], likesData = [];
                 let foundUsername = null;
+                
                 const read = (file) => new Promise((resolve) => {
                     const r = new FileReader();
                     r.onload = e => resolve(e.target.result);
                     r.readAsText(file);
                 });
+
                 const findArrays = (obj, depth = 0) => {
                     if (depth > 5) return []; 
                     if (Array.isArray(obj)) return [obj];
                     if (obj && typeof obj === 'object') {
                         let found = [];
-                        Object.values(obj).forEach(val => found = found.concat(findArrays(val, depth + 1)));
+                        Object.values(obj).forEach(val => {
+                            found = found.concat(findArrays(val, depth + 1));
+                        });
                         return found;
                     }
                     return [];
                 };
+
+                // Helper to fix unicode (Mojibake fixer)
                 const fixText = (s) => {
                     try {
                         const bytes = new Uint8Array([...s].map(c => c.charCodeAt(0)));
-                        return new TextDecoder('utf-8').decode(bytes);
+                        const decoder = new TextDecoder('utf-8');
+                        return decoder.decode(bytes);
                     } catch(e) { return s; }
                 };
+
                 for (let file of fileList) {
                     const name = file.name.toLowerCase();
                     if (!name.endsWith('.json')) continue;
+
                     try {
                         const text = await read(file);
                         const json = JSON.parse(text);
+                        
+                        // Profile Detection - Priority 1: personal_information
                         if (name.includes('personal_information')) {
                              const searchUser = (obj) => {
                                  if(!obj) return;
@@ -340,63 +477,110 @@
                              }
                              if(!foundUsername) searchUser(json);
                         }
-                        if (name.includes('profile') && !foundUsername) if (json.username) foundUsername = json.username;
+                        
+                        // Profile Detection - Priority 2: profile.json
+                        if (name.includes('profile') && !foundUsername) {
+                            if (json.username) foundUsername = json.username;
+                        }
+
+                        // Data check
                         const arrays = findArrays(json);
                         for (let arr of arrays) {
                             if (arr.length === 0) continue;
                             const sample = arr[0];
-                            if (name.includes('like')) likesData = [...likesData, ...arr];
+                            
+                            // LIKE Heuristics
+                            if (name.includes('like')) {
+                                likesData = [...likesData, ...arr];
+                            }
+                            // POST Heuristics
                             else if (name.includes('thread') || name.includes('post') || name.includes('archive') || name.includes('reply')) {
                                 postsData = [...postsData, ...arr];
+                                // Backup ID extraction
                                 if(!foundUsername && name.includes('archive') && sample.string_map_data) {
                                     for (const [key, val] of Object.entries(sample.string_map_data)) {
                                         const fixedKey = fixText(key);
-                                        if(fixedKey === "作者" || fixedKey === "Author") if(val.value) foundUsername = val.value;
+                                        if(fixedKey === "作者" || fixedKey === "Author") {
+                                            if(val.value) foundUsername = val.value;
+                                        }
                                     }
                                 }
                             }
                             else if (sample.timestamp || sample.taken_at) {
-                                if (sample.title && sample.title.includes("like")) likesData = [...likesData, ...arr];
-                                else postsData = [...postsData, ...arr];
+                                if (sample.title && sample.title.includes("like")) {
+                                     likesData = [...likesData, ...arr];
+                                } else {
+                                     postsData = [...postsData, ...arr];
+                                }
                             }
                         }
                     } catch(e) { console.warn("Error parsing", name, e); }
                 }
-                if (foundUsername) app.username = "@" + foundUsername.replace('@','');
+                
+                if (foundUsername) app.username = "@" + foundUsername.replace('@',''); // Ensure @ prefix
                 if(!postsData.length && !likesData.length) return null;
+
                 let rawPosts=0, rawReplies=0, allText="", mentions={}, timestamps=[], postTs=[];
                 let likedAccs={};
                 let mediaCount = 0, textCount = 0;
                 let processedIds = new Set();
+
+                // Recursive Text Finder
                 const findText = (obj, depth=0) => {
-                    if (depth > 3 || !obj) return "";
+                    if (depth > 3) return "";
+                    if (!obj) return "";
                     if (obj.media && obj.media[0] && obj.media[0].title) return obj.media[0].title;
                     if (typeof obj.text === 'string' && obj.text) return obj.text;
                     if (typeof obj.caption === 'string' && obj.caption) return obj.caption;
                     if (typeof obj.title === 'string' && obj.title) return obj.title; 
                     if (obj.media_map_data && obj.media_map_data.caption) return obj.media_map_data.caption;
+                    
+                    // Search in nested values
                     let found = "";
-                    if (typeof obj === 'object') Object.values(obj).forEach(val => { if (!found && typeof val === 'object') found = findText(val, depth + 1); });
+                    if (typeof obj === 'object') {
+                         Object.values(obj).forEach(val => {
+                             if (!found && typeof val === 'object') found = findText(val, depth + 1);
+                         });
+                    }
                     return found;
                 };
+
                 postsData.forEach(p => {
                     let ts = p.creation_timestamp || p.timestamp || p.taken_at || 0;
+                    
                     let rawTitle = findText(p);
                     let content = fixText(rawTitle);
-                    let hasMedia = (p.media && p.media.some(m=>m.uri)) || (p.media_map_data && p.media_map_data['Image']);
+
+                    // Media Check
+                    let hasMedia = false;
+                    if ((p.media && p.media.some(m=>m.uri)) || (p.media_map_data && p.media_map_data['Image'])) hasMedia = true;
+
+                    // Dedupe
                     const uid = `${ts}-${content.slice(0,10)}`;
                     if (processedIds.has(uid)) return;
                     processedIds.add(uid);
-                    let isReply = content.startsWith('@') || p.parent_id || p.reply_to || (p.title && (p.title.startsWith("Reply to") || p.title.startsWith("回覆")));
+
+                    // Reply Detection
+                    let isReply = false;
+                    if (content.startsWith('@')) isReply = true;
+                    if (p.parent_id || p.reply_to) isReply = true;
+                    if (p.title && (p.title.startsWith("Reply to") || p.title.startsWith("回覆"))) isReply = true;
+
                     if (isReply) rawReplies++; else rawPosts++;
+
                     if (content) {
                         allText += content + " ";
                         const ms = content.match(/@([a-zA-Z0-9_.]+)/g);
-                        if(ms) ms.forEach(m => { const u = m.substring(1); if(u.length>=2 && !/^\d+$/.test(u)) mentions[u] = (mentions[u]||0)+1; });
+                        if(ms) ms.forEach(m => {
+                            const u = m.substring(1);
+                            if(u.length>=2 && !/^\d+$/.test(u)) mentions[u] = (mentions[u]||0)+1;
+                        });
                     }
+
                     if(hasMedia) mediaCount++; else textCount++;
                     if(ts) { timestamps.push(ts); postTs.push(ts); }
                 });
+
                 likesData.forEach(l => {
                     let ts = l.timestamp || l.taken_at || 0;
                     if(ts) timestamps.push(ts);
@@ -405,22 +589,35 @@
                         if(acc && acc!=="View thread" && !acc.includes(" ")) likedAccs[acc] = (likedAccs[acc]||0)+1;
                     }
                 });
+
                 const topMentions = Object.entries(mentions).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>({name:x[0], count:x[1]}));
                 const topLiked = Object.entries(likedAccs).sort((a,b)=>b[1]-a[1]).slice(0,5).map(x=>({name:x[0], count:x[1]}));
+                
                 const hourly = Array(24).fill(0);
                 timestamps.forEach(ts => {
                     const date = new Date(ts > 10000000000 ? ts : ts*1000);
                     const h = parseInt(date.toLocaleTimeString('en-US',{hour12:false, timeZone:'Asia/Taipei'}).split(':')[0]);
                     if(!isNaN(h)) hourly[h]++;
                 });
-                const m = hourly.slice(5,12).reduce((a,b)=>a+b,0), w = hourly.slice(9,18).reduce((a,b)=>a+b,0), n = hourly.slice(22,24).reduce((a,b)=>a+b,0) + hourly.slice(0,4).reduce((a,b)=>a+b,0);
+
+                const m = hourly.slice(5,12).reduce((a,b)=>a+b,0);
+                const w = hourly.slice(9,18).reduce((a,b)=>a+b,0);
+                const n = hourly.slice(22,24).reduce((a,b)=>a+b,0) + hourly.slice(0,4).reduce((a,b)=>a+b,0);
                 let persona = "普通人";
-                if(n > m*1.2) persona = "深夜網癮型"; else if(m > n*1.2) persona = "晨型人"; else if(w > n*2) persona = "上班摸魚型";
+                if(n > m*1.2) persona = "深夜網癮型";
+                else if(m > n*1.2) persona = "晨型人";
+                else if(w > n*2) persona = "上班摸魚型";
+                
                 let peakHour = hourly.indexOf(Math.max(...hourly));
+
                 postTs.sort((a,b)=>a-b);
                 let maxGap = 0;
-                for(let i=1; i<postTs.length; i++) { const diff = postTs[i] - postTs[i-1]; if(diff > maxGap) maxGap = diff; }
+                for(let i=1; i<postTs.length; i++) {
+                    const diff = postTs[i] - postTs[i-1];
+                    if(diff > maxGap) maxGap = diff;
+                }
                 const lurkDays = Math.floor(maxGap / ((postTs[0] || 0) > 10000000000 ? 86400000 : 86400));
+
                 const wordCounts = {};
                 const segmenter = new Intl.Segmenter('zh-TW', {granularity: 'word'});
                 const segs = segmenter.segment(allText.replace(/(?:https?|ftp):\/\/[\n\S]+/g, ''));
@@ -429,44 +626,97 @@
                     if(isWordLike && !STOP_WORDS.has(w) && w.length>1 && !/^\d+$/.test(w)) wordCounts[w]=(wordCounts[w]||0)+1;
                 }
                 const keywords = Object.entries(wordCounts).sort((a,b)=>b[1]-a[1]).slice(0,10).map(x=>({text:x[0], value:x[1]}));
+
                 let summary = "數位虛空的觀測者";
-                if(persona==="深夜網癮型") summary = "# 深夜哲學家"; else if(textCount > mediaCount*4) summary = "# 純文字詩人"; else if(likesData.length > rawPosts*20) summary = "# 潛水鑑賞家"; else if(lurkDays > 30) summary = "# 數位遊牧民";
-                return { posts: rawPosts, replies: rawReplies, likes: likesData.length, wordCount: allText.length, mentions: topMentions, liked: topLiked, hourly, persona, peakHour, lurkDays, keywords, textRatio: (textCount+mediaCount) ? textCount/(textCount+mediaCount) : 0, summary };
+                if(persona==="深夜網癮型") summary = "# 深夜哲學家";
+                else if(textCount > mediaCount*4) summary = "# 純文字詩人";
+                else if(likesData.length > rawPosts*20) summary = "# 潛水鑑賞家";
+                else if(lurkDays > 30) summary = "# 數位遊牧民";
+                else if(topLiked.length && topLiked[0].count>50) summary = `# ${topLiked[0].name} 的頭號粉絲`;
+
+                return {
+                    posts: rawPosts, replies: rawReplies, likes: likesData.length,
+                    wordCount: allText.length,
+                    mentions: topMentions, liked: topLiked,
+                    hourly, persona, peakHour, lurkDays,
+                    keywords, textRatio: (textCount+mediaCount) ? textCount/(textCount+mediaCount) : 0,
+                    summary
+                };
             },
 
+            generateMockData: () => ({
+                posts: 342, replies: 120, likes: 1250, wordCount: 45200, lurkDays: 12,
+                mentions: [{name:"crush", count:12}, {name:"bestie", count:8}, {name:"boss", count:2}],
+                liked: [{name:"elonmusk", count:120}, {name:"zuck", count:90}, {name:"nasa", count:60}, {name:"natgeo", count:40}, {name:"meme", count:20}],
+                hourly: Array.from({length:24}, (_,i)=>i>22||i<4?80:10),
+                persona: "深夜網癮型", peakHour: 2,
+                keywords: [{text:"生活", value:50}, {text:"快樂", value:40}, {text:"咖啡", value:30}, {text:"工作", value:25}, {text:"貓咪", value:20}, {text:"焦慮", value:15}, {text:"睡覺", value:10}],
+                textRatio: 0.85, summary: "# 深夜哲學家"
+            }),
+
+            // --- Render Logic ---
             renderNarrative: (s) => {
+                // Sec 1: Activity
                 document.getElementById('disp-posts').innerText = s.posts;
                 document.getElementById('disp-likes').innerText = s.likes.toLocaleString();
                 document.getElementById('disp-words').innerText = s.wordCount.toLocaleString();
+
+                // Ratio Bar
                 const ratio = Math.round(s.textRatio * 100);
                 document.getElementById('disp-text-ratio').innerText = ratio + "%";
                 document.getElementById('bar-text-ratio').style.width = ratio + "%";
+
+                // Sec 2: Keywords Chart
                 const kwContainer = document.getElementById('keywords-chart');
                 const maxK = s.keywords[0]?.value || 1;
                 kwContainer.innerHTML = s.keywords.slice(0,5).map(k => `
                     <div class="flex items-center gap-4">
                         <div class="w-16 text-right font-serif text-cream">${k.text}</div>
-                        <div class="flex-1 h-3 bg-white/10 rounded-full overflow-hidden"><div class="h-full bg-gradient-accent" style="width: ${(k.value/maxK)*100}%"></div></div>
+                        <div class="flex-1 h-3 bg-white/10 rounded-full overflow-hidden">
+                            <div class="h-full bg-gradient-accent" style="width: ${(k.value/maxK)*100}%"></div>
+                        </div>
                         <div class="w-10 text-xs text-gray-500 font-mono">${k.value}</div>
-                    </div>`).join('');
-                const renderSocialItem = (item, i, label) => `<div class="flex items-baseline gap-3 pb-3 border-b border-white/5 last:border-0"><span class="text-amber-400 font-serif italic text-lg">0${i+1}</span><div class="flex-1 flex justify-between items-center"><span class="text-lg text-cream font-bold truncate max-w-[150px]">${item.name.startsWith('@')?'':'@'}${item.name}</span><span class="text-gray-500 font-mono text-sm">${item.count} ${label}</span></div></div>`;
+                    </div>
+                `).join('');
+
+                // Sec 3: Social (Identical Layout for Consistency)
+                const renderSocialItem = (item, i, countLabel) => `
+                    <div class="flex items-baseline gap-3 pb-3 border-b border-white/5 last:border-0">
+                        <span class="text-amber-400 font-serif italic text-lg">0${i+1}</span>
+                        <div class="flex-1 flex justify-between items-center">
+                            <span class="text-lg text-cream font-bold truncate max-w-[150px]">${item.name.startsWith('@')?'':'@'}${item.name}</span>
+                            <span class="text-gray-500 font-mono text-sm">${item.count} ${countLabel}</span>
+                        </div>
+                    </div>
+                `;
+
                 document.getElementById('mentions-list').innerHTML = s.mentions.map((m, i) => renderSocialItem(m, i, '次')).join('');
                 document.getElementById('likes-list').innerHTML = s.liked.slice(0,3).map((l, i) => renderSocialItem(l, i, '讚')).join('');
+
+                // Sec 4: Time Chart
                 const chart = document.getElementById('time-chart');
                 document.getElementById('disp-peak-label').innerText = `你的活躍時刻 ${s.peakHour}:00`;
                 const maxH = Math.max(...s.hourly) || 1;
                 const points = s.hourly.map((v, i) => [ (i/23)*100, 100 - (v/maxH)*80 ]);
                 const d = `M0,100 ` + points.map(p => `L${p[0]},${p[1]}`).join(' ') + ` L100,100 Z`;
-                chart.innerHTML = `<path d="${d}" fill="url(#gradTime)" stroke="#FFBF00" stroke-width="0.5" vector-effect="non-scaling-stroke" /><defs><linearGradient id="gradTime" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#FFBF00" stop-opacity="0.5"/><stop offset="100%" stop-color="#FFBF00" stop-opacity="0"/></linearGradient></defs>
+                chart.innerHTML = `
+                    <path d="${d}" fill="url(#gradTime)" stroke="#FFBF00" stroke-width="0.5" vector-effect="non-scaling-stroke" />
+                    <defs><linearGradient id="gradTime" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#FFBF00" stop-opacity="0.5"/><stop offset="100%" stop-color="#FFBF00" stop-opacity="0"/></linearGradient></defs>
+                    <!-- X Axis Labels (Readable) -->
                     <text x="0" y="98" fill="#999591" font-size="3" font-weight="bold" font-family="'Noto Sans TC', sans-serif" text-anchor="start">00:00</text>
                     <text x="26" y="98" fill="#999591" font-size="3" font-weight="bold" font-family="'Noto Sans TC', sans-serif" text-anchor="middle">06:00</text>
                     <text x="52" y="98" fill="#999591" font-size="3" font-weight="bold" font-family="'Noto Sans TC', sans-serif" text-anchor="middle">12:00</text>
                     <text x="78" y="98" fill="#999591" font-size="3" font-weight="bold" font-family="'Noto Sans TC', sans-serif" text-anchor="middle">18:00</text>
-                    <text x="100" y="98" fill="#999591" font-size="3" font-weight="bold" font-family="'Noto Sans TC', sans-serif" text-anchor="end">23:00</text>`;
+                    <text x="100" y="98" fill="#999591" font-size="3" font-weight="bold" font-family="'Noto Sans TC', sans-serif" text-anchor="end">23:00</text>
+                `;
                 chart.setAttribute("viewBox", "0 0 100 100");
+                
                 document.getElementById('disp-chronotype').innerText = s.persona;
                 document.getElementById('disp-lurk').innerText = s.lurkDays;
+
+                // Sec 6: Summary
                 document.getElementById('disp-one-liner').innerText = s.summary;
+
                 lucide.createIcons();
             },
 
@@ -487,19 +737,21 @@
                 const row3 = row2 + 520;     
                 const socialSplitY = row3 + 220; 
 
-                // 1. Background (Cinematic Solid Charcoal)
-                const baseColor = '#1C1B1A';
-                ctx.fillStyle = baseColor;
+                // 1. Background (Linear Gradient)
+                const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+                bgGrad.addColorStop(0, '#2C2A28'); // Lighter Iron Gray
+                bgGrad.addColorStop(1, '#141312'); // Warm Charcoal
+                ctx.fillStyle = bgGrad;
                 ctx.fillRect(0, 0, w, h);
 
                 // 2. Texture Layer (Noise Texture 5%)
                 for(let i=0; i<w*h*0.02; i++) {
-                    ctx.fillStyle = `rgba(255,255,255,0.05)`; 
+                    ctx.fillStyle = `rgba(255,255,255,0.05)`; // 5% Noise
                     ctx.fillRect(Math.random()*w, Math.random()*h, 1, 1);
                 }
 
                 // 3. Grid Border (Subtle 1px)
-                ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
                 ctx.lineWidth = 1;
                 ctx.beginPath();
                 ctx.roundRect(pad/2, pad/2, w-pad, h-pad, 24);
@@ -513,12 +765,21 @@
                 ctx.moveTo(pad, row2); ctx.lineTo(w-pad, row2);
                 ctx.moveTo(pad, row3); ctx.lineTo(w-pad, row3);
                 ctx.moveTo(pad, gridEnd); ctx.lineTo(w-pad, gridEnd);
-                ctx.moveTo(splitX, row1); ctx.lineTo(splitX, row3); 
-                ctx.moveTo(pad, socialSplitY); ctx.lineTo(w-pad, socialSplitY); 
+                ctx.moveTo(splitX, row1); ctx.lineTo(splitX, row3); // Vertical stop at row3
+                // Removed socialSplitY horizontal line
+                
+                ctx.stroke();
+                
+                // Social Divider Line (Higher position)
+                const socialDivideY = row3 + 250; // Adjusted height for top mention block
+                ctx.beginPath();
+                ctx.moveTo(pad, socialDivideY);
+                ctx.lineTo(w-pad, socialDivideY);
                 ctx.stroke();
 
                 const fHeavy = (size) => `900 ${size}px "Noto Sans TC", sans-serif`;
                 const fBold = (size) => `700 ${size}px "Noto Sans TC", sans-serif`;
+                const fExtraBold = (size) => `900 ${size}px "Noto Sans TC", sans-serif`;
 
                 // 4. Header
                 ctx.fillStyle = '#F5F5F0'; ctx.textAlign = 'left';
@@ -526,7 +787,7 @@
                 ctx.fillStyle = '#FFBF00'; ctx.font = fHeavy(64); ctx.fillText(app.username, pad, 160);
                 const badgeW=360, badgeH=70;
                 ctx.fillStyle = 'rgba(255,255,255,0.08)'; ctx.roundRect(w-pad-badgeW, 100, badgeW, badgeH, 35); ctx.fill();
-                ctx.fillStyle = '#F5F5F0'; ctx.font = fBold(28); ctx.textAlign = 'center'; ctx.fillText(s.summary, w-pad-badgeW/2, 145);
+                ctx.fillStyle = '#F5F5F0'; ctx.font = fBold(32); ctx.textAlign = 'center'; ctx.fillText(s.summary.slice(0, 20), w-pad-badgeW/2, 145);
 
                 // 5. Hero Block (Posts & Likes)
                 const cL = pad + (splitX-pad)/2, cR = splitX + (w-pad-splitX)/2;
@@ -539,17 +800,17 @@
                 const midY = row2 + 60;
                 ctx.textAlign = 'left';
                 ctx.fillStyle = '#999591'; ctx.font = fBold(20); ctx.fillText("字數總計", pad+40, midY); ctx.fillText("純文字率", pad+240, midY);
-                ctx.fillStyle = '#F5F5F0'; ctx.font = fHeavy(40); ctx.fillText((s.wordCount/1000).toFixed(1)+"k", pad+40, midY + 65);
-                ctx.fillStyle = '#FF6B6B'; ctx.font = fHeavy(40); ctx.fillText(Math.round(s.textRatio*100)+"%", pad+240, midY + 65);
+                ctx.fillStyle = '#F5F5F0'; ctx.font = fHeavy(40); ctx.fillText((s.wordCount/1000).toFixed(1)+"k", pad+40, midY + 55);
+                ctx.fillStyle = '#FF6B6B'; ctx.font = fHeavy(40); ctx.fillText(Math.round(s.textRatio*100)+"%", pad+240, midY + 55);
                 ctx.fillStyle = '#999591'; ctx.font = fBold(20); ctx.fillText("作息類型", pad+40, midY + 160); ctx.fillText("活躍時段", pad+240, midY + 160);
                 ctx.fillStyle = '#FFBF00'; ctx.font = fBold(36); ctx.fillText(s.persona, pad+40, midY + 220);
                 ctx.fillStyle = '#F5F5F0'; ctx.font = fHeavy(36); ctx.fillText(s.peakHour+":00", pad+240, midY + 220);
 
                 // Keywords (Right half of details)
                 const kwX = splitX + 40;
-                let kwY = row2 + 60;
+                let kwY = row2 + 60; // Start keyword title higher
                 ctx.fillStyle = '#999591'; ctx.font = fBold(20); ctx.fillText("年度關鍵字", kwX, kwY);
-                kwY += 75; 
+                kwY += 80; // Increased spacing after title
                 const maxVal = s.keywords[0]?.value || 1, maxBarW = (w - pad - kwX - 60);
                 s.keywords.slice(0, 5).forEach(k => {
                     const barW = (k.value / maxVal) * maxBarW; 
@@ -560,15 +821,20 @@
                     kwY += 78;
                 });
 
-                // 7. Social Block (Full width)
-                const socY1 = row3 + 70;
+                // 7. Social Block (Full width, Stacked)
+                // Top Mention (Upper Half)
+                const socY1 = row3 + 60;
                 ctx.textAlign = 'center';
-                ctx.fillStyle = '#999591'; ctx.font = fBold(24); ctx.fillText("最常提及的夥伴 (TOP 1)", w/2, socY1);
-                ctx.fillStyle = '#FF6B6B'; ctx.font = fHeavy(56); ctx.fillText(s.mentions[0] ? `@${s.mentions[0].name}` : "@None", w/2, socY1 + 80);
+                ctx.fillStyle = '#F5F5F0'; ctx.font = fExtraBold(32); ctx.fillText("最常提及的夥伴", w/2, socY1);
                 
-                const socY2 = socialSplitY + 80;
-                ctx.fillStyle = '#999591'; ctx.font = fBold(24); ctx.fillText("年度最愛關注 (TOP 3)", w/2, socY2);
-                let likeY = socY2 + 75;
+                ctx.fillStyle = '#FF6B6B'; ctx.font = fHeavy(56); ctx.fillText(s.mentions[0] ? `@${s.mentions[0].name}` : "@None", w/2, socY1 + 80);
+                ctx.fillStyle = '#999591'; ctx.font = fBold(24); ctx.fillText(`(共 ${s.mentions[0]?s.mentions[0].count:0} 次)`, w/2, socY1 + 130);
+
+                // Top Liked (Lower Half)
+                const socY2 = socialDivideY + 90; 
+                ctx.fillStyle = '#F5F5F0'; ctx.font = fExtraBold(32); ctx.fillText("年度最愛關注", w/2, socY2);
+                
+                let likeY = socY2 + 70;
                 s.liked.slice(0,3).forEach((l, i) => {
                     ctx.textAlign = 'left';
                     ctx.fillStyle = i===0 ? '#F5F5F0' : '#AAAAAA'; ctx.font = fBold(32);
@@ -579,12 +845,24 @@
 
                 // 8. Footer (Centered)
                 const footerCenterY = gridEnd + (h - gridEnd)/2;
-                ctx.fillStyle = '#F5F5F0'; ctx.globalAlpha = 0.2;
-                const bcW = 600, bcS = (w - bcW)/2;
-                for(let i=bcS; i<bcS+bcW; i+=Math.random()*15+8) ctx.fillRect(i, footerCenterY - 80, Math.random()*8+4, 80);
-                ctx.globalAlpha = 1.0; ctx.textAlign = 'center'; ctx.fillStyle = '#999591'; ctx.font = `bold 32px monospace`;
-                const now = new Date(), ts = `GEN: ${now.getFullYear()}.${(now.getMonth()+1).toString().padStart(2,'0')}.${now.getDate().toString().padStart(2,'0')} // ${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`;
-                ctx.fillText(ts, w/2, footerCenterY + 65);
+                
+                // Barcode (Larger & Centered)
+                ctx.fillStyle = '#F5F5F0';
+                ctx.globalAlpha = 0.2; // Low opacity for barcode
+                const bcW = 600; // Wider
+                const bcStart = (w - bcW) / 2;
+                for(let i=bcStart; i<bcStart+bcW; i+=Math.random()*15+8) { 
+                    ctx.fillRect(i, footerCenterY - 80, Math.random()*8+4, 80); // Height 80
+                }
+                ctx.globalAlpha = 1.0;
+
+                // Timestamp (Centered Below)
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#999591'; 
+                ctx.font = `bold 32px monospace`; // Larger
+                const now = new Date();
+                const tsString = `GEN: ${now.getFullYear()}.${(now.getMonth()+1).toString().padStart(2,'0')}.${now.getDate().toString().padStart(2,'0')} // ${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`;
+                ctx.fillText(tsString, w/2, footerCenterY + 50);
 
                 const img = document.createElement('img');
                 img.src = canvas.toDataURL('image/png');
@@ -596,7 +874,8 @@
 
             downloadCard: () => {
                 if(!window.downloadUrl) return;
-                const a = document.createElement('a'); a.href = window.downloadUrl;
+                const a = document.createElement('a');
+                a.href = window.downloadUrl;
                 a.download = `Threads_2025_Identity_${new Date().getTime()}.png`;
                 a.click();
             }
@@ -605,7 +884,4 @@
         app.init();
     </script>
 </body>
-
 </html>
-
-
