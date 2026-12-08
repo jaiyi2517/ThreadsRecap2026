@@ -9,7 +9,7 @@
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Noto+Sans+TC:wght@400;600;700;900&family=Noto+Serif+TC:wght@400;600;700;900&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/lucide@0.468.0"></script>
 
     <style>
         :root {
@@ -26,8 +26,6 @@
             color: var(--text-cream);
             font-family: 'Noto Sans TC', sans-serif;
             overflow-x: hidden;
-            selection-background-color: var(--acid-green);
-            selection-color: black;
             position: relative;
         }
 
@@ -107,6 +105,12 @@
         @keyframes shimmer { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
         
         .hidden { display: none !important; }
+        ::selection { background: var(--accent-start); color: #000; }
+        label:focus-within { outline: 2px solid var(--accent-start); outline-offset: 4px; }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation: none !important; transition: none !important; }
+            .sonic-reveal { opacity: 1; }
+        }
 
         /* Glass Panel */
         .glass-panel {
@@ -148,13 +152,18 @@
                 <p class="text-xs text-gray-500 font-sans tracking-widest animate-pulse">請選擇檔名為 threads 的資料夾</p>
 
                 <label class="group relative cursor-pointer w-full max-w-xs transition-transform hover:scale-105 duration-300">
-                    <input type="file" id="fileInput" webkitdirectory directory multiple class="hidden" />
+                    <input type="file" id="fileInput" webkitdirectory directory multiple class="sr-only" />
                     <div class="h-16 border border-white/20 hover:border-amber-400/50 bg-white/5 hover:bg-white/10 backdrop-blur-sm rounded-lg flex items-center justify-center gap-3">
                         <i data-lucide="folder-open" class="w-5 h-5 text-gray-300 group-hover:text-amber-400"></i>
                         <span class="font-sans font-bold text-sm tracking-widest text-gray-200">選擇資料夾</span>
                     </div>
                 </label>
                 
+                <label class="text-xs text-gray-400 cursor-pointer underline">無法選資料夾？改選多個 JSON 檔
+                    <input type="file" id="multiInput" accept=".json" multiple class="sr-only" />
+                </label>
+                <p class="text-xs text-gray-500">檔案只在你的瀏覽器內分析，不會上傳。</p>
+
                 <div class="flex gap-8 text-xs text-gray-500 font-sans tracking-widest">
                     <button onclick="app.startDemo()" class="hover:text-amber-400 transition-colors border-b border-transparent hover:border-amber-400 pb-0.5">範例模式</button>
                     <a href="https://jcshawn.medium.com/2025-threads-%E5%B9%B4%E5%BA%A6%E5%9B%9E%E9%A1%A7%E5%85%A8%E6%94%BB%E7%95%A5-%E6%89%8B%E6%8A%8A%E6%89%8B%E6%95%99%E4%BD%A0%E5%8C%AF%E5%87%BA-meta-%E8%B3%87%E6%96%99-%E5%8F%96%E5%BE%97%E4%BD%A0%E7%9A%84-threads-%E5%9B%9E%E9%A1%A7%E7%B4%80%E9%8C%84-ec8b2549ce2d" target="_blank" class="hover:text-amber-400 transition-colors border-b border-transparent hover:border-amber-400 pb-0.5 flex items-center gap-1">
@@ -276,7 +285,7 @@
 
         <!-- Section 6: Summary -->
         <section class="text-center py-24 animate-fade-up">
-            <h2 class="text-xs font-sans tracking-[0.6em] text-gray-500 mb-8 sonic-reveal">你的 2025 關鍵詞</h2>
+            <h2 class="text-xs font-sans tracking-[0.6em] text-gray-500 mb-8 sonic-reveal">你的 <span class="target-year">2026</span> 關鍵詞</h2>
             <div class="text-4xl md:text-6xl font-serif font-bold text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-rose-500 leading-tight px-4" id="disp-one-liner">
                 讀取中...
             </div>
@@ -293,7 +302,7 @@
             </div>
 
             <div class="mt-10">
-                <button onclick="app.downloadCard()" class="px-8 py-3 bg-cream hover:bg-white text-black font-sans font-bold tracking-widest transition-transform hover:scale-105 flex items-center gap-2">
+                <button onclick="app.downloadCard()" class="px-8 py-3 bg-[#F5F5F0] hover:bg-white text-black font-sans font-bold tracking-widest transition-transform hover:scale-105 flex items-center gap-2">
                     <i data-lucide="download" class="w-4 h-4"></i> 下載圖片
                 </button>
             </div>
@@ -308,13 +317,25 @@
         // CONFIG
         const STOP_WORDS = new Set(['reply','link','com','www','https','http','thread','image','video','null','nan','jpg','png','mp4','的','了','是','我','你','他','她','它','在','也','都','就','去','嗎','吧','有','和','跟','與','對','著','這','那','些','個','們','因為','所以','還是','然後','其實','雖然','但是','不過','結果','可能','覺得','就是','真的','比較','今天','現在','什麼','怎麼','這個','那個','只是','感覺','時候','這樣','看到','知道','出來','可以','沒有','不但','而且','或者','原本','以及','哈哈','禮拜','一個','一定','已經','如果','非常','之後','之前','大家','有人','自己','不要','不會','不能','不是','我們','你們','他們','看','想','做','說','聽','寫','買','賣']);
 
+        const TARGET_YEAR = 2026; // 要回顧的年份
+        const hourFmt = new Intl.DateTimeFormat('en-US', { hour: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Taipei' });
+        const yearFmt = new Intl.DateTimeFormat('en-US', { year: 'numeric', timeZone: 'Asia/Taipei' });
+        const toMs = (t) => !t ? 0 : (t > 1e10 ? Number(t) : t * 1000);
+        const getTs = (o) => toMs(o?.creation_timestamp || o?.timestamp || o?.taken_at
+            || o?.media?.[0]?.creation_timestamp || o?.string_list_data?.[0]?.timestamp
+            || Object.values(o?.string_map_data || {}).find(v => v?.timestamp)?.timestamp);
+        const inYear = (ms) => ms > 0 && Number(yearFmt.format(ms)) === TARGET_YEAR;
+        const esc = (v) => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
         const app = {
             stats: null,
             username: "@USER",
 
             init: () => {
                 document.getElementById('fileInput').addEventListener('change', app.handleUpload);
+                document.getElementById('multiInput').addEventListener('change', app.handleUpload);
                 lucide.createIcons();
+                document.querySelectorAll('.target-year').forEach(el => el.textContent = TARGET_YEAR);
                 app.initWaveform(); // Init ambient wave
                 app.initObservers(); // Init scroll reveals
             },
@@ -349,7 +370,7 @@
                 const drawWave = (amplitude, frequency, color, offset) => {
                     ctx.beginPath();
                     ctx.moveTo(0, height / 2);
-                    for (let x = 0; x < width; x++) {
+                    for (let x = 0; x <= width; x += 4) {
                         const y = Math.sin(x * frequency + phase + offset) * (amplitude + scrollSpeed * 2) + height / 2;
                         ctx.lineTo(x, y);
                     }
@@ -365,7 +386,7 @@
                     phase += 0.01;
                     scrollSpeed *= 0.95;
                     if(scrollSpeed < 0.1) scrollSpeed = 0;
-                    requestAnimationFrame(animate);
+                    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) requestAnimationFrame(animate);
                 };
                 animate();
             },
@@ -397,21 +418,33 @@
                 app.renderNarrative(stats);
                 
                 // Re-init for generated content
-                setTimeout(() => {
+                setTimeout(async () => {
                     app.initObservers();
+                    try {
+                        const text = JSON.stringify(stats) + app.username + 'Threads 年度回顧最常提及的夥伴年度最愛關注';
+                        await Promise.all([700, 900].map(wt => document.fonts.load(`${wt} 32px "Noto Sans TC"`, text)));
+                    } catch (e) { console.warn('字型載入失敗，使用備用字型', e); }
                     app.generateCard();
-                }, 1000); 
+                }, 100);
             },
 
             handleUpload: async (event) => {
-                const files = event.target.files;
+                const files = Array.from(event.target.files);
+                event.target.value = ''; // 允許重選同一批檔案
                 if (!files.length) return;
+                app.username = "@USER";
                 app.showLoading("顯影中...");
-                setTimeout(async () => {
+                await new Promise(r => setTimeout(r, 300));
+                try {
                     const stats = await app.processFiles(files);
-                    if (stats) app.showResult(stats);
-                    else { alert("無有效數據，載入範例。"); app.startDemo(); }
-                }, 1500);
+                    if (stats) return app.showResult(stats);
+                    alert(`找不到 ${TARGET_YEAR} 年的貼文或按讚資料。請確認選的是 JSON 格式的 threads 匯出檔。`);
+                } catch (e) {
+                    console.error(e);
+                    alert("分析失敗，請更新瀏覽器或重新匯出檔案後再試一次。");
+                }
+                document.getElementById('stage-processing').classList.add('hidden');
+                document.getElementById('stage-upload').classList.remove('hidden');
             },
 
             startDemo: () => {
@@ -427,9 +460,11 @@
                 let postsData = [], likesData = [];
                 let foundUsername = null;
                 
-                const read = (file) => new Promise((resolve) => {
+                const read = (file) => new Promise((resolve, reject) => {
+                    
                     const r = new FileReader();
                     r.onload = e => resolve(e.target.result);
+                    r.onerror = () => reject(r.error);
                     r.readAsText(file);
                 });
 
@@ -448,11 +483,12 @@
 
                 // Helper to fix unicode (Mojibake fixer)
                 const fixText = (s) => {
+                    if (typeof s !== 'string') return '';
+                    if ([...s].some(c => c.codePointAt(0) > 255)) return s;
                     try {
-                        const bytes = new Uint8Array([...s].map(c => c.charCodeAt(0)));
-                        const decoder = new TextDecoder('utf-8');
-                        return decoder.decode(bytes);
-                    } catch(e) { return s; }
+                        const bytes = Uint8Array.from(s, c => c.charCodeAt(0));
+                        return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+                    } catch (e) { return s; }
                 };
 
                 for (let file of fileList) {
@@ -518,6 +554,8 @@
                 }
                 
                 if (foundUsername) app.username = "@" + foundUsername.replace('@',''); // Ensure @ prefix
+                postsData = postsData.filter(p => inYear(getTs(p)));
+                likesData = likesData.filter(l => inYear(getTs(l)));
                 if(!postsData.length && !likesData.length) return null;
 
                 let rawPosts=0, rawReplies=0, allText="", mentions={}, timestamps=[], postTs=[];
@@ -546,7 +584,7 @@
                 };
 
                 postsData.forEach(p => {
-                    let ts = p.creation_timestamp || p.timestamp || p.taken_at || 0;
+                    const ts = getTs(p);
                     
                     let rawTitle = findText(p);
                     let content = fixText(rawTitle);
@@ -556,7 +594,7 @@
                     if ((p.media && p.media.some(m=>m.uri)) || (p.media_map_data && p.media_map_data['Image'])) hasMedia = true;
 
                     // Dedupe
-                    const uid = `${ts}-${content.slice(0,10)}`;
+                    const uid = p.id || `${ts}-${content}-${p.media?.[0]?.uri || ''}`;
                     if (processedIds.has(uid)) return;
                     processedIds.add(uid);
 
@@ -578,11 +616,11 @@
                     }
 
                     if(hasMedia) mediaCount++; else textCount++;
-                    if(ts) { timestamps.push(ts); postTs.push(ts); }
+                    timestamps.push(ts); postTs.push(ts);
                 });
 
                 likesData.forEach(l => {
-                    let ts = l.timestamp || l.taken_at || 0;
+                    const ts = getTs(l);
                     if(ts) timestamps.push(ts);
                     if(l.title) {
                         let acc = fixText(l.title.trim());
@@ -594,35 +632,26 @@
                 const topLiked = Object.entries(likedAccs).sort((a,b)=>b[1]-a[1]).slice(0,5).map(x=>({name:x[0], count:x[1]}));
                 
                 const hourly = Array(24).fill(0);
-                timestamps.forEach(ts => {
-                    const date = new Date(ts > 10000000000 ? ts : ts*1000);
-                    const h = parseInt(date.toLocaleTimeString('en-US',{hour12:false, timeZone:'Asia/Taipei'}).split(':')[0]);
-                    if(!isNaN(h)) hourly[h]++;
-                });
+                timestamps.forEach(ms => { hourly[Number(hourFmt.format(ms))]++; });
 
-                const m = hourly.slice(5,12).reduce((a,b)=>a+b,0);
-                const w = hourly.slice(9,18).reduce((a,b)=>a+b,0);
-                const n = hourly.slice(22,24).reduce((a,b)=>a+b,0) + hourly.slice(0,4).reduce((a,b)=>a+b,0);
-                let persona = "普通人";
-                if(n > m*1.2) persona = "深夜網癮型";
-                else if(m > n*1.2) persona = "晨型人";
-                else if(w > n*2) persona = "上班摸魚型";
-                
-                let peakHour = hourly.indexOf(Math.max(...hourly));
+                // 四個不重疊的 6 小時區間
+                const sum = (a, b) => hourly.slice(a, b).reduce((x, y) => x + y, 0);
+                const groups = [["深夜網癮型", sum(0,6)], ["晨型人", sum(6,12)], ["午後活躍型", sum(12,18)], ["夜晚活躍型", sum(18,24)]];
+                const persona = timestamps.length < 10 ? "資料不足" : groups.sort((a,b)=>b[1]-a[1])[0][0];
+                const peakHour = hourly.indexOf(Math.max(...hourly));
 
-                postTs.sort((a,b)=>a-b);
-                let maxGap = 0;
-                for(let i=1; i<postTs.length; i++) {
-                    const diff = postTs[i] - postTs[i-1];
-                    if(diff > maxGap) maxGap = diff;
-                }
-                const lurkDays = Math.floor(maxGap / ((postTs[0] || 0) > 10000000000 ? 86400000 : 86400));
+                // 最長潛水：含年初與年底（或今天）的空窗，以台北日期計算
+                const dayNo = (ms) => Math.floor((ms + 8 * 3600000) / 86400000);
+                const first = Date.UTC(TARGET_YEAR, 0, 1) / 86400000;
+                const last = Math.min(Date.UTC(TARGET_YEAR, 11, 31) / 86400000, dayNo(Date.now()));
+                const days = [first - 1, ...postTs.map(dayNo).sort((a,b)=>a-b), last + 1];
+                const lurkDays = Math.max(0, ...days.slice(1).map((d, i) => d - days[i] - 1));
 
                 const wordCounts = {};
                 const segmenter = new Intl.Segmenter('zh-TW', {granularity: 'word'});
                 const segs = segmenter.segment(allText.replace(/(?:https?|ftp):\/\/[\n\S]+/g, ''));
                 for (const {segment, isWordLike} of segs) {
-                    const w = segment.trim();
+                    const w = segment.trim().toLowerCase();
                     if(isWordLike && !STOP_WORDS.has(w) && w.length>1 && !/^\d+$/.test(w)) wordCounts[w]=(wordCounts[w]||0)+1;
                 }
                 const keywords = Object.entries(wordCounts).sort((a,b)=>b[1]-a[1]).slice(0,10).map(x=>({text:x[0], value:x[1]}));
@@ -636,7 +665,7 @@
 
                 return {
                     posts: rawPosts, replies: rawReplies, likes: likesData.length,
-                    wordCount: allText.length,
+                    wordCount: (allText.replace(/https?:\/\/\S+/g, '').match(/[\p{L}\p{N}]/gu) || []).length,
                     mentions: topMentions, liked: topLiked,
                     hourly, persona, peakHour, lurkDays,
                     keywords, textRatio: (textCount+mediaCount) ? textCount/(textCount+mediaCount) : 0,
@@ -671,7 +700,7 @@
                 const maxK = s.keywords[0]?.value || 1;
                 kwContainer.innerHTML = s.keywords.slice(0,5).map(k => `
                     <div class="flex items-center gap-4">
-                        <div class="w-16 text-right font-serif text-cream">${k.text}</div>
+                        <div class="w-16 text-right font-serif text-cream">${esc(k.text)}</div>
                         <div class="flex-1 h-3 bg-white/10 rounded-full overflow-hidden">
                             <div class="h-full bg-gradient-accent" style="width: ${(k.value/maxK)*100}%"></div>
                         </div>
@@ -684,7 +713,7 @@
                     <div class="flex items-baseline gap-3 pb-3 border-b border-white/5 last:border-0">
                         <span class="text-amber-400 font-serif italic text-lg">0${i+1}</span>
                         <div class="flex-1 flex justify-between items-center">
-                            <span class="text-lg text-cream font-bold truncate max-w-[150px]">${item.name.startsWith('@')?'':'@'}${item.name}</span>
+                            <span class="text-lg text-cream font-bold truncate max-w-[150px]">${String(item.name).startsWith('@')?'':'@'}${esc(item.name)}</span>
                             <span class="text-gray-500 font-mono text-sm">${item.count} ${countLabel}</span>
                         </div>
                     </div>
@@ -784,10 +813,10 @@
                 // 4. Header
                 ctx.fillStyle = '#F5F5F0'; ctx.textAlign = 'left';
                 ctx.font = fHeavy(48); ctx.fillText("Threads 年度回顧", pad, 90);
-                ctx.fillStyle = '#FFBF00'; ctx.font = fHeavy(64); ctx.fillText(app.username, pad, 160);
+                ctx.fillStyle = '#FFBF00'; ctx.font = fHeavy(64); ctx.fillText(app.username, pad, 160, 560);
                 const badgeW=360, badgeH=70;
-                ctx.fillStyle = 'rgba(255,255,255,0.08)'; ctx.roundRect(w-pad-badgeW, 100, badgeW, badgeH, 35); ctx.fill();
-                ctx.fillStyle = '#F5F5F0'; ctx.font = fBold(32); ctx.textAlign = 'center'; ctx.fillText(s.summary.slice(0, 20), w-pad-badgeW/2, 145);
+                ctx.fillStyle = 'rgba(255,255,255,0.08)'; ctx.beginPath(); ctx.roundRect(w-pad-badgeW, 100, badgeW, badgeH, 35); ctx.fill();
+                ctx.fillStyle = '#F5F5F0'; ctx.font = fBold(32); ctx.textAlign = 'center'; ctx.fillText(s.summary.slice(0, 20), w-pad-badgeW/2, 145, badgeW-30);
 
                 // 5. Hero Block (Posts & Likes)
                 const cL = pad + (splitX-pad)/2, cR = splitX + (w-pad-splitX)/2;
@@ -876,7 +905,7 @@
                 if(!window.downloadUrl) return;
                 const a = document.createElement('a');
                 a.href = window.downloadUrl;
-                a.download = `Threads_2025_Identity_${new Date().getTime()}.png`;
+                a.download = `Threads_${TARGET_YEAR}_Identity_${new Date().getTime()}.png`;
                 a.click();
             }
         };
@@ -885,6 +914,3 @@
     </script>
 </body>
 </html>
-
-
-
