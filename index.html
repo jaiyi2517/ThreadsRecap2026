@@ -61,8 +61,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   opacity:0;pointer-events:none;transform:translateX(12%) scale(.98);filter:blur(8px);transition:opacity .45s,transform .55s cubic-bezier(.2,.9,.2,1),filter .45s}
 .page.active{opacity:1;pointer-events:auto;transform:none;filter:none}
 .page.prev{transform:translateX(-12%) scale(.98)}
-.rise{opacity:0}
-.page.active .rise{animation:rise .8s cubic-bezier(.2,.9,.2,1) both;animation-delay:var(--d,0s)}
+.page.active .rise{animation:rise .8s cubic-bezier(.2,.9,.2,1) backwards;animation-delay:var(--d,0s)}
 @keyframes rise{from{opacity:0;transform:translateY(26px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
 .t0{background:radial-gradient(80% 50% at 50% 0,#3A3248,transparent 70%),radial-gradient(70% 50% at 100% 100%,#C98A8A33,transparent 70%),var(--ink)}
 .t1{background:linear-gradient(160deg,#241F2B,#0E0D0F 60%),var(--ink)}
