@@ -126,7 +126,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .g-note{margin-top:12px;padding:10px 14px;border-radius:12px;font-size:13px;line-height:1.6;background:rgba(217,183,120,.12);border:1px solid rgba(217,183,120,.35)}
 .g-body code{font-family:var(--mono);font-size:12px;background:rgba(239,232,220,.1);padding:1px 6px;border-radius:5px;color:var(--cream)}
 .g-credit{margin-top:22px;font-size:11px;color:var(--mute)}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rise{opacity:1}}
+/* 手機開啟「減少動態效果／省電模式」時，只關閉持續循環的裝飾動畫，保留翻頁與進場動畫 */
+@media(prefers-reduced-motion:reduce){.fx.grain,.echo,.ripple,.hint,.load::after{animation:none!important}}
 </style>
 </head>
 <body>
@@ -579,8 +580,7 @@ processFiles: async (fileList) => {
 
     countUp: (el) => {
         const to = Number(el.dataset.count), t0 = performance.now(), dur = 1100;
-        if (matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = nf(to); return; }
-        const tick = (t) => {
+                const tick = (t) => {
             const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
             el.textContent = nf(Math.round(to * e));
             if (k < 1) requestAnimationFrame(tick);
@@ -622,8 +622,8 @@ processFiles: async (fileList) => {
             <span class="mono" style="font-size:9px;color:var(--mute)">${i+1}</span></div>`).join('');
 
         // 關鍵詞：第一名放大 + 2~5 名長條 + 其餘做成詞雲
-        const kwAll = s.keywords.slice(0, 16), maxK = (kwAll[0] && kwAll[0].value) || 1;
-        const kwHero = kwAll[0], kwTop = kwAll.slice(1, 5), kwRest = kwAll.slice(5, 15);
+        const kwAll = s.keywords.slice(0, 11), maxK = (kwAll[0] && kwAll[0].value) || 1;
+        const kwHero = kwAll[0], kwTop = kwAll.slice(1, 5), kwRest = kwAll.slice(5);
         const kwHtml = !kwHero ? '<div style="color:var(--mute)">文字太少，抓不到關鍵詞</div>' : `
           <div class="rise" style="--d:.15s"><div class="tag" style="color:var(--pink)">NO.1</div>
             <div class="echo grad" style="font-size:clamp(64px,22vw,96px);margin:4px 0">${esc(kwHero.text)}</div>
