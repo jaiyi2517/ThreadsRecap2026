@@ -530,7 +530,8 @@
                                 likesData = [...likesData, ...arr];
                             }
                             // POST Heuristics
-                            else if (name.includes('thread') || name.includes('post') || name.includes('archive') || name.includes('reply')) {
+                            // 只接受真正的發文檔；排除 saved/viewed/not_interested/archived 等非發文資料
+                            else if (/^(threads_and_replies|posts)(_\d+)?\.json$/.test(name)) {
                                 postsData = [...postsData, ...arr];
                                 // Backup ID extraction
                                 if(!foundUsername && name.includes('archive') && sample.string_map_data) {
@@ -540,13 +541,6 @@
                                             if(val.value) foundUsername = val.value;
                                         }
                                     }
-                                }
-                            }
-                            else if (sample.timestamp || sample.taken_at) {
-                                if (sample.title && sample.title.includes("like")) {
-                                     likesData = [...likesData, ...arr];
-                                } else {
-                                     postsData = [...postsData, ...arr];
                                 }
                             }
                         }
@@ -601,7 +595,7 @@
                     // Reply Detection
                     let isReply = false;
                     if (content.startsWith('@')) isReply = true;
-                    if (p.parent_id || p.reply_to) isReply = true;
+                    if (p.parent_id || p.reply_to || p.media?.[0]?.text_app_post?.is_reply) isReply = true;
                     if (p.title && (p.title.startsWith("Reply to") || p.title.startsWith("回覆"))) isReply = true;
 
                     if (isReply) rawReplies++; else rawPosts++;
@@ -615,7 +609,7 @@
                         });
                     }
 
-                    if(hasMedia) mediaCount++; else textCount++;
+                    if (!isReply) { if(hasMedia) mediaCount++; else textCount++; } // 圖文比例只計原創貼文
                     timestamps.push(ts); postTs.push(ts);
                 });
 
