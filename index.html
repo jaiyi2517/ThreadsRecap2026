@@ -34,6 +34,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* ---------- 文字特效 ---------- */
 .mono{font-family:var(--mono)}
 .tag{font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--cyan)}
+.at{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;margin-right:8px;border-radius:50%;background:var(--lime);color:#18161a;font-family:var(--sans);font-size:12px;font-weight:900;letter-spacing:0;vertical-align:1px}
+@media(pointer:coarse){.only-fine{display:none!important}}
+@media(pointer:fine){.only-coarse{display:none!important}}
 .num{font-family:'Noto Serif TC',serif;font-weight:900}
 .echo{font-family:'Noto Serif TC',serif;font-weight:900;line-height:1;letter-spacing:-.01em;
   text-shadow:3px 3px 0 rgba(201,138,138,.38),6px 6px 0 rgba(143,179,174,.2);
@@ -680,8 +683,8 @@ processFiles: async (fileList) => {
 
 `<section class="page t4">
   <div class="tag rise">04 · Your People</div>
-  <div class="card rise" style="--d:.1s"><div class="tag" style="color:var(--pink)">最常回應的人 · 回覆</div>${rankList(s.repliedTo, '則')}</div>
-  <div class="card rise" style="--d:.25s"><div class="tag" style="color:var(--lime)">最常被你 @ 的人</div>${rankList(s.mentions, '次')}</div>
+  <div class="card rise" style="--d:.1s"><div class="tag" style="color:var(--pink)">最常回應的人</div>${rankList(s.repliedTo, '則')}</div>
+  <div class="card rise" style="--d:.25s"><div class="tag" style="color:var(--lime)"><span class="at">@</span>最常被你標註的人</div>${rankList(s.mentions, '次')}</div>
   <div class="card rise" style="--d:.4s"><div class="tag" style="color:var(--cyan)">你最常按愛心的帳號</div>${rankList(s.liked, '♥')}</div>
 </section>`,
 
@@ -714,9 +717,10 @@ processFiles: async (fileList) => {
   <div class="tag rise">08 · ID Card</div>
   <div id="card-wrap" class="rise" style="--d:.1s"><div style="padding:80px 0;text-align:center;color:var(--mute)" class="mono">DEVELOPING...</div></div>
   <div class="row rise" style="--d:.2s">
-    <button class="btn" style="flex:1" onclick="app.downloadCard()"><i data-lucide="download" style="width:16px;height:16px"></i>下載圖片</button>
+    <button class="btn only-fine" style="flex:1" onclick="app.downloadCard()"><i data-lucide="download" style="width:16px;height:16px"></i>下載圖片</button>
     <button class="btn ghost" style="flex:1" onclick="location.reload()">重新開始</button>
   </div>
+  <div class="only-coarse rise" style="--d:.3s;text-align:center;font-size:12px;color:var(--mute);letter-spacing:.1em">長按圖片即可下載（儲存到相簿）</div>
 </section>`
         ];
         document.getElementById('pages').innerHTML = pages.join('');
