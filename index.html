@@ -35,6 +35,19 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .mono{font-family:var(--mono)}
 .tag{font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--cyan)}
 .at{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;margin-right:8px;border-radius:50%;background:var(--lime);color:#18161a;font-family:var(--sans);font-size:12px;font-weight:900;letter-spacing:0;vertical-align:1px}
+#ambient{position:absolute;inset:0;z-index:40;pointer-events:none;overflow:hidden;transition:opacity .6s}
+#ambient.dim{opacity:.2}
+#ambient i{position:absolute;display:block;will-change:transform,opacity}
+.blob{width:80%;aspect-ratio:1;border-radius:50%;animation:drift 20s ease-in-out infinite alternate}
+.b1{left:-25%;top:-12%;background:radial-gradient(circle,rgba(201,138,138,.20),transparent 65%)}
+.b2{right:-30%;bottom:-10%;background:radial-gradient(circle,rgba(143,179,174,.17),transparent 65%);animation-duration:26s;animation-delay:-8s}
+.b3{left:20%;top:38%;width:55%;background:radial-gradient(circle,rgba(217,183,120,.11),transparent 65%);animation-duration:32s;animation-delay:-14s}
+@keyframes drift{0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(14%,10%,0) scale(1.15)}100%{transform:translate3d(-8%,18%,0) scale(.95)}}
+.ring{left:50%;bottom:-6%;width:130%;aspect-ratio:1;border-radius:50%;border:1px solid rgba(239,232,220,.28);opacity:0;transform:translate(-50%,50%) scale(.08);animation:ringOut 9.6s linear infinite}
+@keyframes ringOut{0%{opacity:0;transform:translate(-50%,50%) scale(.08)}12%{opacity:.5}100%{opacity:0;transform:translate(-50%,50%) scale(1)}}
+.spark{width:2px;height:2px;border-radius:50%;background:var(--cream);opacity:0;animation:twinkle 5s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:0;transform:translate3d(0,0,0)}50%{opacity:.75;transform:translate3d(0,-18px,0)}}
+@media(prefers-reduced-motion:reduce){.blob,.ring,.spark{animation:none!important}}
 @media(pointer:coarse){.only-fine{display:none!important}}
 @media(pointer:fine){.only-coarse{display:none!important}}
 .num{font-family:'Noto Serif TC',serif;font-weight:900}
@@ -214,6 +227,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     <div id="pages"></div>
   </div>
 
+  <!-- 背景動態層：只用 transform / opacity（GPU 合成），不重繪、不用 blur，維持流暢 -->
+  <div id="ambient" aria-hidden="true">
+    <i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i>
+    <i class="ring"></i><i class="ring" style="animation-delay:3.2s"></i><i class="ring" style="animation-delay:6.4s"></i>
+  </div>
+
   <div class="fx scan"></div><div class="fx grain"></div><div class="fx vig"></div>
 </div>
 
@@ -249,6 +268,7 @@ const app = {
         document.querySelectorAll('.target-year').forEach(el => el.textContent = TARGET_YEAR);
         window.lucide && lucide.createIcons();
         app.initNav();
+        app.initSparks();
     },
 
     showLoading: (msg) => {
@@ -543,6 +563,16 @@ processFiles: async (fileList) => {
     openGuide: () => { const g = document.getElementById('guide'); g.classList.remove('hidden'); g.querySelector('.g-body').scrollTop = 0; },
     closeGuide: () => document.getElementById('guide').classList.add('hidden'),
 
+    initSparks: () => {
+        const box = document.getElementById('ambient'), f = document.createDocumentFragment();
+        for (let n = 0; n < 16; n++) {
+            const d = document.createElement('i'); d.className = 'spark';
+            d.style.cssText = `left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${(Math.random()*-6).toFixed(2)}s;animation-duration:${(3.5+Math.random()*4).toFixed(2)}s`;
+            f.appendChild(d);
+        }
+        box.appendChild(f);
+    },
+
     initNav: () => {
         document.addEventListener('keydown', e => { if (e.key === 'Escape') app.closeGuide(); });
         const stage = document.getElementById('stage-result');
@@ -576,6 +606,7 @@ processFiles: async (fileList) => {
         document.querySelectorAll('#progress i').forEach((b, n) => {
             b.className = n < i ? 'done' : (n === i ? 'cur' : '');
         });
+        document.getElementById('ambient').classList.toggle('dim', i === app.pageCount - 1);
         const cur = document.querySelectorAll('#pages .page')[i];
         cur.querySelectorAll('[data-count]').forEach(app.countUp);
     },
