@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>數位迴響 Digital Resonance｜Threads 年度回顧</title>
 <script src="https://unpkg.com/lucide@0.468.0"></script>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Noto+Serif+TC:wght@500;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Shrikhand&family=Noto+Serif+TC:wght@500;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --ink:#0E0D0F; --ink2:#17141A; --pink:#C98A8A; --cyan:#8FB3AE; --lime:#D9B778; --cream:#EFE8DC; --mute:#9A9185;
@@ -110,6 +110,22 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 @keyframes ld{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
 #card-wrap img{width:100%;display:block;border-radius:14px;box-shadow:0 0 0 1px rgba(239,232,220,.4),0 18px 40px rgba(0,0,0,.5)}
 #navarrows{position:absolute;inset:0;z-index:55;pointer-events:none}
+
+#guide{position:absolute;inset:0;z-index:80;background:rgba(14,13,15,.96);backdrop-filter:blur(10px);display:flex;flex-direction:column;animation:gin .35s cubic-bezier(.2,.9,.2,1)}
+@keyframes gin{from{opacity:0;transform:translateY(20px)}}
+.g-head{display:flex;justify-content:space-between;align-items:center;padding:18px 22px 8px}
+.g-x{width:34px;height:34px;border-radius:50%;border:1px solid rgba(239,232,220,.35);font-size:14px}
+.g-body{flex:1;overflow-y:auto;padding:6px 24px 36px;-webkit-overflow-scrolling:touch}
+.g-lead{font-size:13px;line-height:1.8;color:var(--mute);margin:8px 0 4px}
+.g-sec{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--lime);margin:24px 0 10px;padding-bottom:6px;border-bottom:1px dashed rgba(239,232,220,.2)}
+.g-list{padding-left:22px;font-size:14px;line-height:1.75;display:flex;flex-direction:column;gap:9px}
+.g-list li::marker{color:var(--pink);font-family:var(--mono);font-weight:700}
+.g-list ul{margin-top:6px;padding-left:18px;font-size:13px;color:#d6cfc3;display:flex;flex-direction:column;gap:4px}
+.g-faq{list-style:'· ';padding-left:16px;font-size:13px;color:#d6cfc3}
+.g-link{display:inline-block;margin-top:6px;padding:7px 14px;border-radius:999px;border:1px solid var(--cyan);color:var(--cyan);font-size:13px;text-decoration:none}
+.g-note{margin-top:12px;padding:10px 14px;border-radius:12px;font-size:13px;line-height:1.6;background:rgba(217,183,120,.12);border:1px solid rgba(217,183,120,.35)}
+.g-body code{font-family:var(--mono);font-size:12px;background:rgba(239,232,220,.1);padding:1px 6px;border-radius:5px;color:var(--cream)}
+.g-credit{margin-top:22px;font-size:11px;color:var(--mute)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rise{opacity:1}}
 </style>
 </head>
@@ -120,7 +136,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   <!-- 上傳 -->
   <div id="stage-upload">
     <div class="rise" style="opacity:1">
-      <div class="tag">Threads · Year in Echo · <span class="target-year">2026</span></div>
+      <div class="tag">Threads Year-End Recap · <span class="target-year">2026</span></div>
       <h1 class="echo" style="font-size:clamp(56px,19vw,84px);margin-top:12px">數位<br>迴響</h1>
       <p style="margin-top:14px;color:var(--mute);font-size:14px;line-height:1.7">你這一年按過的愛心、說過的話，<br>都在空氣裡留下了回聲。</p>
     </div>
@@ -133,9 +149,57 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
         <p style="font-size:11px;color:var(--mute)">🔒 檔案只在你的瀏覽器內分析，不會上傳。</p>
         <div class="row" style="justify-content:space-between;font-size:12px;font-family:var(--mono)">
           <button onclick="app.startDemo()" style="color:var(--lime);text-decoration:underline">範例模式</button>
-          <a target="_blank" style="color:var(--cyan)" href="https://jcshawn.medium.com/2025-threads-%E5%B9%B4%E5%BA%A6%E5%9B%9E%E9%A1%A7%E5%85%A8%E6%94%BB%E7%95%A5-%E6%89%8B%E6%8A%8A%E6%89%8B%E6%95%99%E4%BD%A0%E5%8C%AF%E5%87%BA-meta-%E8%B3%87%E6%96%99-%E5%8F%96%E5%BE%97%E4%BD%A0%E7%9A%84-threads-%E5%9B%9E%E9%A1%A7%E7%B4%80%E9%8C%84-ec8b2549ce2d">匯出教學 ↗</a>
+          <button onclick="app.openGuide()" style="color:var(--cyan);text-decoration:underline">如何取得資料？</button>
         </div>
       </div>
+    </div>
+  </div>
+
+
+  <!-- 站內匯出教學 -->
+  <div id="guide" class="hidden" role="dialog" aria-label="匯出教學">
+    <div class="g-head"><span class="tag">HOW TO EXPORT</span><button class="g-x" onclick="app.closeGuide()" aria-label="關閉">✕</button></div>
+    <div class="g-body">
+      <h2 class="echo" style="font-size:34px;margin-bottom:6px">取得你的<br>Threads 資料</h2>
+      <p class="g-lead">資料由 Meta 官方匯出，約需 5～15 分鐘（人多時可能更久）。全程只有三步：申請 → 下載 → 回到本頁上傳。</p>
+
+      <div class="g-sec">STEP 1 · 向 Meta 申請匯出</div>
+      <ol class="g-list">
+        <li>開啟 Meta 帳號管理中心的「匯出你的資訊」頁面，按藍色的「建立匯出檔案」。<br>
+          <a class="g-link" href="https://accountscenter.instagram.com/info_and_permissions/dyi/" target="_blank" rel="noopener">前往 Meta 匯出頁面 ↗</a></li>
+        <li>勾選與你 Threads 綁定的 Instagram 帳號（兩者是同一個 ID），按「下一步」。</li>
+        <li>儲存位置選「匯出到裝置」。</li>
+        <li>點「自訂資訊」，<b>務必勾選 Threads</b>（也可以只勾這一項，檔案會小很多）。</li>
+        <li>回到設定頁，確認三個選項：
+          <ul>
+            <li><b>日期範圍</b>：選能涵蓋 <span class="target-year">2026</span> 全年的範圍，例如「所有時間」最保險。</li>
+            <li><b>格式</b>：改成 <b>JSON</b>（HTML 格式無法分析）。</li>
+            <li><b>媒體品質</b>：選「中」或「低」即可，分析用不到圖片，匯出會更快。</li>
+          </ul></li>
+        <li>按下建立檔案後等待，準備好時 Meta 會寄通知給你。</li>
+      </ol>
+
+      <div class="g-sec">STEP 2 · 下載並解壓縮</div>
+      <ol class="g-list" start="7">
+        <li>收到「資料已備妥」通知後，回到同一個頁面按「下載」。</li>
+        <li>把下載的 .zip 解壓縮：手機到「檔案」App 點兩下即可；電腦在檔案上按右鍵選解壓縮。</li>
+      </ol>
+      <div class="g-note">⚠ 下載連結通常只有約 4 天有效，收到通知後請盡快下載。</div>
+
+      <div class="g-sec">STEP 3 · 回到本頁上傳</div>
+      <ol class="g-list" start="9">
+        <li>按本頁的「選擇資料夾」，依序進入 <code>your_instagram_activity</code> → 選取 <code>threads</code> 資料夾（裡面是一堆 .json 檔）。</li>
+        <li>若瀏覽器不能選資料夾（手機常見），改按「改選多個 JSON 檔」，進入 <code>threads</code> 資料夾後全選 .json 檔案。</li>
+        <li>分析完全在你的瀏覽器內進行，檔案不會上傳到任何伺服器。</li>
+      </ol>
+
+      <div class="g-sec">常見問題</div>
+      <ul class="g-list g-faq">
+        <li>出現「找不到 <span class="target-year">2026</span> 年資料」→ 檢查格式是否為 JSON、日期範圍是否涵蓋今年。</li>
+        <li>資料夾名稱通常含你的 Instagram ID，裡面才有 <code>your_instagram_activity</code>。</li>
+      </ul>
+      <p class="g-credit">教學內容整理自 jcshawn《Threads 年度回顧全攻略》。</p>
+      <button class="btn" style="width:100%;margin-top:14px" onclick="app.closeGuide()">我知道了，去上傳</button>
     </div>
   </div>
 
@@ -200,7 +264,7 @@ const app = {
             try {
                 const text = JSON.stringify(stats) + app.username + '數位迴響年度回顧發文回覆愛心';
                 await Promise.all([700, 900].map(wt => document.fonts.load(`${wt} 32px "Noto Sans TC"`, text)));
-                await document.fonts.load('700 24px "Space Mono"'); await Promise.all([700, 900].map(wt => document.fonts.load(`${wt} 32px "Noto Serif TC"`, text)));
+                await document.fonts.load('700 24px "Space Mono"'); await document.fonts.load('400 100px "Shrikhand"', 'Threads Recap'); await Promise.all([700, 900].map(wt => document.fonts.load(`${wt} 32px "Noto Serif TC"`, text)));
             } catch (e) { console.warn('字型載入失敗，使用備用字型', e); }
             app.generateCard();
         }, 100);
@@ -473,7 +537,11 @@ processFiles: async (fileList) => {
     }),
 
     // ---------- 翻頁 ----------
+    openGuide: () => { const g = document.getElementById('guide'); g.classList.remove('hidden'); g.querySelector('.g-body').scrollTop = 0; },
+    closeGuide: () => document.getElementById('guide').classList.add('hidden'),
+
     initNav: () => {
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') app.closeGuide(); });
         const stage = document.getElementById('stage-result');
         stage.addEventListener('click', (e) => {
             if (e.target.closest('button,a,label,input')) return;
@@ -555,7 +623,7 @@ processFiles: async (fileList) => {
 
         // 關鍵詞：第一名放大 + 2~5 名長條 + 其餘做成詞雲
         const kwAll = s.keywords.slice(0, 16), maxK = (kwAll[0] && kwAll[0].value) || 1;
-        const kwHero = kwAll[0], kwTop = kwAll.slice(1, 5), kwRest = kwAll.slice(5);
+        const kwHero = kwAll[0], kwTop = kwAll.slice(1, 5), kwRest = kwAll.slice(5, 15);
         const kwHtml = !kwHero ? '<div style="color:var(--mute)">文字太少，抓不到關鍵詞</div>' : `
           <div class="rise" style="--d:.15s"><div class="tag" style="color:var(--pink)">NO.1</div>
             <div class="echo grad" style="font-size:clamp(64px,22vw,96px);margin:4px 0">${esc(kwHero.text)}</div>
@@ -566,16 +634,19 @@ processFiles: async (fileList) => {
               <span style="font-weight:700;font-size:20px;width:84px;white-space:nowrap">${esc(k.text)}</span>
               <div class="bar" style="flex:1"><div style="width:${k.value/maxK*100}%"></div></div>
               <span class="mono" style="font-size:12px;color:var(--lime);width:26px;text-align:right">${k.value}</span></div>`).join('')}</div>
-          ${kwRest.length ? `<div class="rise" style="--d:.45s;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;padding-top:12px;border-top:1px dashed rgba(239,232,220,.2)">
-            ${kwRest.map((k, i) => `<span style="font-size:${14 + k.value/maxK*14}px;font-weight:${i%3?500:700};color:${['var(--cream)','var(--cyan)','var(--pink)'][i%3]};opacity:${.6 + k.value/maxK*.4}">${esc(k.text)}</span>`).join('')}</div>` : ''}`;
+          ${kwRest.length ? `<div class="rise" style="--d:.45s;display:grid;grid-template-columns:1fr 1fr;column-gap:22px;padding-top:6px;border-top:1px solid rgba(239,232,220,.18)">
+            ${kwRest.map((k, i) => `<div style="display:flex;align-items:baseline;gap:10px;padding:9px 0;border-bottom:1px solid rgba(239,232,220,.1)">
+              <span class="mono" style="font-size:10px;color:var(--pink);width:18px">${String(i+6).padStart(2,'0')}</span>
+              <span style="flex:1;font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(k.text)}</span>
+              <span class="mono" style="font-size:11px;color:var(--mute)">${k.value}</span></div>`).join('')}</div>` : ''}`;
 
         const bd = s.busiestDay;
         const pages = [
 `<section class="page t0">
   <div class="ripple"></div><div class="ripple" style="animation-delay:1.3s"></div><div class="ripple" style="animation-delay:2.6s"></div>
-  <div class="tag rise">Digital Resonance · ${TARGET_YEAR}</div>
-  <h1 class="echo rise" style="--d:.1s;font-size:clamp(64px,22vw,104px)">數位迴響</h1>
-  <p class="rise" style="--d:.25s;font-size:16px;line-height:1.8;color:var(--cream)">${esc(app.username)}<br><span style="color:var(--mute)">這一年，你在 Threads 留下的聲音，<br>以及你按出去的每一顆心。</span></p>
+  <div class="tag rise">Threads Year-End Recap · ${TARGET_YEAR}</div>
+  <h1 class="echo rise" style="--d:.1s;font-size:clamp(72px,24vw,112px)">數位<br>迴響</h1>
+  <p class="rise" style="--d:.25s;font-size:16px;line-height:1.8;color:var(--cream);margin-top:14px">${esc(app.username)}<br><span style="color:var(--mute)">這一年，你在 Threads 留下的聲音，<br>以及你按出去的每一顆心。</span></p>
   <div class="hint rise" style="--d:.5s">TAP ▶ 或左右滑動翻頁</div>
 </section>`,
 
@@ -604,7 +675,7 @@ processFiles: async (fileList) => {
 
 `<section class="page t3">
   <div class="tag rise">03 · Echo Words</div>
-  <h2 class="rise" style="--d:.05s;font-size:24px;font-weight:900">你一直在重複的字</h2>
+  <h2 class="rise" style="--d:.05s;font-size:24px;font-weight:900">你今年最常使用的字</h2>
   ${kwHtml}
 </section>`,
 
@@ -679,18 +750,21 @@ processFiles: async (fileList) => {
         c.strokeStyle = '#EFE8DC'; c.lineWidth = 4; c.beginPath(); c.roundRect(40, 40, w-80, h-80, 36); c.stroke();
 
         // echo 文字
-        const echoText = (t, x, y, size, align = 'left', col = '#EFE8DC') => {
-            c.textAlign = align; c.font = FS(900, size);
-            [[24,'rgba(217,183,120,.25)'],[16,'rgba(143,179,174,.45)'],[8,'rgba(201,138,138,.8)']].forEach(([o, cl]) => { c.fillStyle = cl; c.fillText(t, x+o, y+o); });
+        const TITLE_FONT = (sz) => `400 ${sz}px "Shrikhand", "Noto Serif TC", serif`;
+        const echoText = (t, x, y, size, align = 'left', col = '#EFE8DC', font = FS(900, size), layers = 3) => {
+            c.textAlign = align; c.font = font;
+            [[24,'rgba(217,183,120,.25)'],[16,'rgba(143,179,174,.45)'],[8,'rgba(201,138,138,.8)']].slice(3 - layers).forEach(([o, cl]) => { c.fillStyle = cl; c.fillText(t, x+o, y+o); });
             c.fillStyle = col; c.fillText(t, x, y);
         };
         const L = 100, R = w - 100;
 
-        c.textAlign = 'left'; c.fillStyle = '#8FB3AE'; c.font = M(26); c.fillText(`DIGITAL RESONANCE // ${TARGET_YEAR}`, L, 130);
-        echoText('數位迴響', L, 280, 150);
-        c.fillStyle = '#D9B778'; c.font = F(900, 52); c.fillText(app.username, L, 370, 700);
+        c.textAlign = 'left'; c.fillStyle = '#8FB3AE'; c.font = M(34); c.fillText(`DIGITAL RESONANCE // ${TARGET_YEAR}`, L, 135);
+        let tsz = 150; c.font = TITLE_FONT(tsz);
+        while (c.measureText('Threads Recap').width > R - L - 30 && tsz > 60) { tsz -= 4; c.font = TITLE_FONT(tsz); }
+        echoText('Threads Recap', L, 290, tsz, 'left', '#EFE8DC', TITLE_FONT(tsz), 2);
+        c.fillStyle = '#D9B778'; c.font = F(900, 52); c.fillText(app.username, L, 410, 560);
         // 稱號貼紙
-        c.save(); c.translate(R - 20, 330); c.rotate(-0.07);
+        c.save(); c.translate(R - 20, 400); c.rotate(-0.07);
         c.font = F(900, 40); const tw = Math.min(420, c.measureText(s.summary).width + 60);
         c.fillStyle = '#C98A8A'; c.fillRect(-tw+8, -48+8, tw, 80); c.fillStyle = '#D9B778'; c.fillRect(-tw, -48, tw, 80);
         c.fillStyle = '#111'; c.textAlign = 'right'; c.fillText(s.summary.slice(0, 14), -26, 8, tw - 40); c.restore();
@@ -698,16 +772,18 @@ processFiles: async (fileList) => {
         // 三大數字
         const big = (label, val, unit, x, y, col) => {
             c.textAlign = 'left'; c.fillStyle = '#9A9185'; c.font = F(700, 28); c.fillText(label, x, y);
-            c.fillStyle = col; c.font = FS(900, val.length > 5 ? 120 : 150); c.fillText(val, x, y + 130);
-            c.fillStyle = '#EFE8DC'; c.font = F(700, 34); c.fillText(unit, x, y + 185);
+            c.fillStyle = col; c.font = FS(900, val.length > 5 ? 120 : 150); c.fillText(val, x, y + 140);
+            const vw = c.measureText(val).width;
+            c.fillStyle = '#EFE8DC'; c.font = F(700, 38); c.fillText(unit, x + vw + 14, y + 140);
         };
         c.strokeStyle = 'rgba(239,232,220,.25)'; c.lineWidth = 2; c.setLineDash([10, 10]);
         [520, 800, 1150].forEach(y => { c.beginPath(); c.moveTo(L, y); c.lineTo(R, y); c.stroke(); }); c.setLineDash([]);
         big('原創貼文', nf(s.posts), '則', L, 580, '#EFE8DC');
         big('回覆', nf(s.replies), '則', 580, 580, '#8FB3AE');
-        c.textAlign = 'left'; c.fillStyle = '#9A9185'; c.font = F(700, 28); c.fillText('你按下的愛心 ♥ HEARTS SENT', L, 880);
-        c.fillStyle = '#C98A8A'; c.font = FS(900, 160); c.fillText(nf(s.likes), L, 1030);
-        c.fillStyle = '#EFE8DC'; c.font = F(700, 34); c.fillText('個', L, 1090);
+        c.textAlign = 'left'; c.fillStyle = '#9A9185'; c.font = F(700, 28); c.fillText('你按下的愛心 ♥', L, 880);
+        c.fillStyle = '#C98A8A'; c.font = FS(900, 160); c.fillText(nf(s.likes), L, 1050);
+        const lw = c.measureText(nf(s.likes)).width;
+        c.fillStyle = '#EFE8DC'; c.font = F(700, 42); c.fillText('個', L + lw + 16, 1050);
 
         // 小指標
         const mini = (label, val, x, y, col) => { c.fillStyle = '#9A9185'; c.font = F(700, 24); c.fillText(label, x, y); c.fillStyle = col; c.font = F(900, 44); c.fillText(val, x, y + 56); };
